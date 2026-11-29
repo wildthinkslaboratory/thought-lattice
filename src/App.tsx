@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import MainToolbar from "./components/navigation/MainToolbar";
+
 import GraphPanel from "./components/graph/GraphPanel";
+
 import DocumentPanel from "./components/document/DocumentPanel";
+
 import EdgePanel from "./components/document/EdgePanel";
 
-import type { Graph } from "./models/Graph";
 import type { Node, NodeId } from "./models/Node";
 import type { Edge, EdgeId } from "./models/Edge";
 import type { Position } from "./models/Position";
@@ -24,100 +26,97 @@ import {
 
 import { getNewNodePosition } from "./layout/placement";
 
-import { createSampleGraph } from "./data/sampleGraph";
-import { createSamplePositions } from "./data/samplePositions";
+import { useProject } from "./hooks/useProject";
 
 import "./App.css";
 
-function App() {
-  const [graph, setGraph] = useState<Graph>(createSampleGraph);
-
-  const [positions, setPositions] = useState<ReadonlyMap<NodeId, Position>>(
-    createSamplePositions,
-  );
+export default function App() {
+  const {
+    project,
+    isDirty,
+    isBusy,
+    error,
+    newProject,
+    openProject,
+    save,
+    updateProject,
+    clearError,
+  } = useProject();
 
   const [selection, setSelection] = useState<Selection>(null);
 
-  const selectedNode =
-    selection?.type === "node" ? graph.nodes.get(selection.id) : undefined;
+  // Project lifecycle operations.
 
-  const selectedEdge =
-    selection?.type === "edge" ? graph.edges.get(selection.id) : undefined;
+  async function handleNewProject() {
+    if (await newProject()) {
+      setSelection(null);
+    }
+  }
 
-  const sourceNode = selectedEdge
-    ? graph.nodes.get(selectedEdge.source)
-    : undefined;
+  async function handleOpenProject() {
+    if (await openProject()) {
+      setSelection(null);
+    }
+  }
 
-  const targetNode = selectedEdge
-    ? graph.nodes.get(selectedEdge.target)
-    : undefined;
+  // Protect against closing or refreshing the browser.
 
-  function handleDeleteSelection() {
-    if (!selection) {
+  useEffect(() => {
+    if (!isDirty && !isBusy) {
       return;
     }
 
-    if (selection.type === "node") {
-      const nodeId = selection.id;
-      const node = graph.nodes.get(nodeId);
-
-      if (!node) {
-        return;
-      }
-
-      const confirmed = window.confirm(
-        `Delete "${node.title}" and all its connected edges?`,
-      );
-
-      if (!confirmed) {
-        return;
-      }
-
-      setGraph((currentGraph) => removeNode(currentGraph, nodeId));
-
-      setPositions((currentPositions) => {
-        const newPositions = new Map(currentPositions);
-        newPositions.delete(nodeId);
-        return newPositions;
-      });
-    } else {
-      const edgeId = selection.id;
-
-      if (!graph.edges.has(edgeId)) {
-        return;
-      }
-
-      setGraph((currentGraph) => removeEdge(currentGraph, edgeId));
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
     }
 
-    setSelection(null);
-  }
+    window.addEventListener("beforeunload", handleBeforeUnload);
 
-  function handleUpdateNode(
-    nodeId: NodeId,
-    changes: Partial<Pick<Node, "title" | "summary" | "content">>,
-  ) {
-    setGraph((currentGraph) => updateNode(currentGraph, nodeId, changes));
-  }
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [isDirty, isBusy]);
 
-  function handleUpdateEdge(
-    edgeId: EdgeId,
-    changes: Partial<Pick<Edge, "label" | "annotation">>,
-  ) {
-    setGraph((currentGraph) => updateEdge(currentGraph, edgeId, changes));
-  }
+  // Determine the currently selected object.
+
+  const selectedNode =
+    selection?.type === "node"
+      ? project?.graph.nodes.get(selection.id)
+      : undefined;
+
+  const selectedEdge =
+    selection?.type === "edge"
+      ? project?.graph.edges.get(selection.id)
+      : undefined;
+
+  const sourceNode = selectedEdge
+    ? project?.graph.nodes.get(selectedEdge.source)
+    : undefined;
+
+  const targetNode = selectedEdge
+    ? project?.graph.nodes.get(selectedEdge.target)
+    : undefined;
+
+  // Node operations.
 
   function handleCreateNode() {
+    if (!project || isBusy) {
+      return;
+    }
+
     const node = createNode();
 
-    setGraph((currentGraph) => addNode(currentGraph, node));
+    updateProject((previous) => {
+      const positions = new Map(previous.positions);
 
-    setPositions((currentPositions) => {
-      const newPositions = new Map(currentPositions);
+      positions.set(node.id, getNewNodePosition(positions));
 
-      newPositions.set(node.id, getNewNodePosition(currentPositions));
-
-      return newPositions;
+      return {
+        ...previous,
+        graph: addNode(previous.graph, node),
+        positions,
+      };
     });
 
     setSelection({
@@ -126,14 +125,42 @@ function App() {
     });
   }
 
+  function handleUpdateNode(
+    nodeId: NodeId,
+    changes: Partial<Pick<Node, "title" | "summary" | "content">>,
+  ) {
+    updateProject((previous) => ({
+      ...previous,
+      graph: updateNode(previous.graph, nodeId, changes),
+    }));
+  }
+
+  function handleMoveNode(nodeId: NodeId, position: Position) {
+    updateProject((previous) => {
+      const positions = new Map(previous.positions);
+
+      positions.set(nodeId, position);
+
+      return {
+        ...previous,
+        positions,
+      };
+    });
+  }
+
+  // Edge operations.
+
   function handleCreateEdge(source: NodeId, target: NodeId) {
-    if (source === target) {
+    if (!project || isBusy || source === target) {
       return;
     }
 
     const edge = createEdge(source, target);
 
-    setGraph((currentGraph) => addEdge(currentGraph, edge));
+    updateProject((previous) => ({
+      ...previous,
+      graph: addEdge(previous.graph, edge),
+    }));
 
     setSelection({
       type: "edge",
@@ -141,47 +168,126 @@ function App() {
     });
   }
 
-  function handleMoveNode(nodeId: NodeId, position: Position) {
-    setPositions((currentPositions) => {
-      const newPositions = new Map(currentPositions);
-
-      newPositions.set(nodeId, position);
-
-      return newPositions;
-    });
+  function handleUpdateEdge(
+    edgeId: EdgeId,
+    changes: Partial<Pick<Edge, "label" | "annotation">>,
+  ) {
+    updateProject((previous) => ({
+      ...previous,
+      graph: updateEdge(previous.graph, edgeId, changes),
+    }));
   }
+
+  // Deletion.
+
+  function handleDeleteSelection() {
+    if (!project || !selection || isBusy) {
+      return;
+    }
+
+    if (selection.type === "node") {
+      const node = project.graph.nodes.get(selection.id);
+
+      if (!node) {
+        return;
+      }
+
+      if (
+        !window.confirm(`Delete "${node.title}" and all its connected edges?`)
+      ) {
+        return;
+      }
+
+      updateProject((previous) => {
+        const positions = new Map(previous.positions);
+
+        positions.delete(node.id);
+
+        return {
+          ...previous,
+          graph: removeNode(previous.graph, node.id),
+          positions,
+        };
+      });
+    } else {
+      const edgeId = selection.id;
+
+      updateProject((previous) => ({
+        ...previous,
+        graph: removeEdge(previous.graph, edgeId),
+      }));
+    }
+
+    setSelection(null);
+  }
+
+  // Render the application.
 
   return (
     <div className="app">
-      <MainToolbar />
+      <MainToolbar
+        projectName={project?.metadata.name ?? null}
+        isDirty={isDirty}
+        isBusy={isBusy}
+        onNewProject={handleNewProject}
+        onOpenProject={handleOpenProject}
+        onSaveProject={save}
+      />
 
-      <main className="workspace">
-        <GraphPanel
-          graph={graph}
-          positions={positions}
-          selection={selection}
-          onSelect={setSelection}
-          onCreateNode={handleCreateNode}
-          onCreateEdge={handleCreateEdge}
-          onMoveNode={handleMoveNode}
-          onDeleteSelection={handleDeleteSelection}
-        />
-
-        <div className="panel-divider" />
-
-        {selectedEdge && sourceNode && targetNode ? (
-          <EdgePanel
-            edge={selectedEdge}
-            sourceNode={sourceNode}
-            targetNode={targetNode}
-            onUpdateEdge={handleUpdateEdge}
+      {project ? (
+        <main className="workspace" inert={isBusy}>
+          <GraphPanel
+            graph={project.graph}
+            positions={project.positions}
+            selection={selection}
+            onSelect={setSelection}
+            onCreateNode={handleCreateNode}
+            onCreateEdge={handleCreateEdge}
+            onMoveNode={handleMoveNode}
+            onDeleteSelection={handleDeleteSelection}
           />
-        ) : (
-          <DocumentPanel node={selectedNode} onUpdateNode={handleUpdateNode} />
-        )}
-      </main>
+
+          <div className="panel-divider" />
+
+          {selectedEdge && sourceNode && targetNode ? (
+            <EdgePanel
+              edge={selectedEdge}
+              sourceNode={sourceNode}
+              targetNode={targetNode}
+              onUpdateEdge={handleUpdateEdge}
+            />
+          ) : (
+            <DocumentPanel
+              node={selectedNode}
+              onUpdateNode={handleUpdateNode}
+            />
+          )}
+        </main>
+      ) : (
+        <main className="welcome-screen">
+          <h1>Thought Lattice</h1>
+
+          <p>Create a new project or open an existing one.</p>
+
+          <div className="welcome-actions">
+            <button disabled={isBusy} onClick={handleNewProject}>
+              New Project
+            </button>
+
+            <button disabled={isBusy} onClick={handleOpenProject}>
+              Open Project
+            </button>
+          </div>
+        </main>
+      )}
+
+      {error && (
+        <div className="error-banner" role="alert">
+          <span>{error}</span>
+
+          <button onClick={clearError}>Dismiss</button>
+        </div>
+      )}
     </div>
   );
 }
-
-export default App;

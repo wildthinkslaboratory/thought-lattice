@@ -31,3 +31,52 @@
 .menu button:hover {
   background-color: var(--background-hover);
 }
+
+.menuContainer {
+  position: relative;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+
+  min-width: 180px;
+  padding: 4px;
+
+  background: var(--background-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+  z-index: 1000;
+}
+
+.dropdown button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dropdown button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dropdown hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: 4px 0;
+}
+
+.projectName {
+  font-weight: 500;
+}
+
+.status {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
