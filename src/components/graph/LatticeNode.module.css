@@ -1,0 +1,52 @@
+.node {
+  width: 240px;
+  min-height: 70px;
+  padding: 12px 14px;
+
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+
+  box-shadow: 0 2px 4px rgb(0 0 0 / 8%);
+  cursor: grab;
+}
+
+.node:hover {
+  border-color: var(--text-muted);
+}
+
+.node.selected {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 1px var(--accent-color);
+}
+
+.node.archived {
+  opacity: 0.5;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+
+  overflow-wrap: anywhere;
+}
+
+.node :global(.react-flow__handle) {
+  width: 8px;
+  height: 8px;
+  background-color: var(--text-muted);
+  border: 1px solid var(--background-primary);
+}

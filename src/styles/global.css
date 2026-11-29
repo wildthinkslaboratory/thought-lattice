@@ -19,6 +19,7 @@
 
   color: var(--text-primary);
   background-color: var(--background-primary);
+  --accent-color: #2563eb;
 }
 
 * {

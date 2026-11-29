@@ -1,21 +1,61 @@
+import { useState } from "react";
+
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import type { Node } from "../../models/Node";
+import type { Node, NodeId } from "../../models/Node";
+
+import MarkdownEditor from "./MarkdownEditor";
 
 import styles from "./DocumentPanel.module.css";
 
+type DocumentMode = "preview" | "edit";
+
+type DocumentChanges = Partial<Pick<Node, "title" | "summary" | "content">>;
+
 interface DocumentPanelProps {
   node: Node | undefined;
+  onUpdateNode: (nodeId: NodeId, changes: DocumentChanges) => void;
 }
 
-export default function DocumentPanel({ node }: DocumentPanelProps) {
+export default function DocumentPanel({
+  node,
+  onUpdateNode,
+}: DocumentPanelProps) {
+  const [mode, setMode] = useState<DocumentMode>("preview");
+
   return (
     <section className={styles.panel}>
-      <header className={styles.header}>Document</header>
+      <header className={styles.header}>
+        <span>Document</span>
 
-      {node ? (
-        <article className={styles.content}>
+        {node && (
+          <div className={styles.modeControls}>
+            <button
+              type="button"
+              aria-pressed={mode === "preview"}
+              className={mode === "preview" ? styles.activeMode : undefined}
+              onClick={() => setMode("preview")}
+            >
+              Preview
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={mode === "edit"}
+              className={mode === "edit" ? styles.activeMode : undefined}
+              onClick={() => setMode("edit")}
+            >
+              Edit
+            </button>
+          </div>
+        )}
+      </header>
+
+      {!node ? (
+        <div className={styles.empty}>No node selected</div>
+      ) : mode === "preview" ? (
+        <article key={node.id} className={styles.content}>
           <h1 className={styles.title}>{node.title}</h1>
 
           <p className={styles.summary}>{node.summary}</p>
@@ -27,7 +67,50 @@ export default function DocumentPanel({ node }: DocumentPanelProps) {
           </div>
         </article>
       ) : (
-        <div className={styles.empty}>No node selected</div>
+        <div key={node.id} className={styles.editor}>
+          <label className={styles.field}>
+            <span>Title</span>
+
+            <input
+              type="text"
+              value={node.title}
+              onChange={(event) =>
+                onUpdateNode(node.id, {
+                  title: event.target.value,
+                })
+              }
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span>Summary</span>
+
+            <textarea
+              value={node.summary}
+              rows={2}
+              onChange={(event) =>
+                onUpdateNode(node.id, {
+                  summary: event.target.value,
+                })
+              }
+            />
+          </label>
+
+          <div className={styles.markdownField}>
+            <span className={styles.fieldLabel}>Markdown</span>
+
+            <div className={styles.editorContainer}>
+              <MarkdownEditor
+                value={node.content}
+                onChange={(content) =>
+                  onUpdateNode(node.id, {
+                    content,
+                  })
+                }
+              />
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

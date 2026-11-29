@@ -2,6 +2,8 @@ import { useMemo } from "react";
 
 import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
 
+import type { Connection } from "@xyflow/react";
+
 import "@xyflow/react/dist/style.css";
 
 import type { Graph } from "../../models/Graph";
@@ -9,21 +11,35 @@ import type { NodeId } from "../../models/Node";
 import type { Position } from "../../models/Position";
 
 import { toFlowGraph } from "./flowAdapter";
+import LatticeNode from "./LatticeNode";
 
 import styles from "./GraphPanel.module.css";
+import type { Selection } from "../../models/Selection";
+
+const nodeTypes = {
+  lattice: LatticeNode,
+};
 
 interface GraphPanelProps {
   graph: Graph;
   positions: ReadonlyMap<NodeId, Position>;
-  selectedNodeId: NodeId | null;
-  onSelectNode: (nodeId: NodeId | null) => void;
+  selection: Selection;
+  onSelect: (selection: Selection) => void;
+  onCreateNode: () => void;
+  onCreateEdge: (source: NodeId, target: NodeId) => void;
+  onMoveNode: (nodeId: NodeId, position: Position) => void;
+  onDeleteSelection: () => void;
 }
 
 export default function GraphPanel({
   graph,
   positions,
-  selectedNodeId,
-  onSelectNode,
+  selection,
+  onSelect,
+  onCreateNode,
+  onCreateEdge,
+  onMoveNode,
+  onDeleteSelection,
 }: GraphPanelProps) {
   const { nodes, edges } = useMemo(
     () => toFlowGraph(graph, positions),
@@ -34,24 +50,68 @@ export default function GraphPanel({
     () =>
       nodes.map((node) => ({
         ...node,
-        selected: node.id === selectedNodeId,
+        selected: selection?.type === "node" && selection.id === node.id,
       })),
-    [nodes, selectedNodeId],
+    [nodes, selection],
   );
+
+  const displayEdges = useMemo(
+    () =>
+      edges.map((edge) => ({
+        ...edge,
+        selected: selection?.type === "edge" && selection.id === edge.id,
+      })),
+    [edges, selection],
+  );
+
+  function handleConnect(connection: Connection) {
+    const { source, target } = connection;
+
+    if (source && target && source !== target) {
+      onCreateEdge(source, target);
+    }
+  }
 
   return (
     <section className={styles.panel}>
-      <header className={styles.header}>Graph</header>
+      <header className={styles.header}>
+        <span>Graph</span>
+
+        <div className={styles.actions}>
+          <button type="button" onClick={onCreateNode}>
+            + Node
+          </button>
+
+          <button
+            type="button"
+            className={styles.deleteButton}
+            disabled={selection === null}
+            onClick={onDeleteSelection}
+          >
+            Delete
+          </button>
+        </div>
+      </header>
 
       <div className={styles.canvas}>
         <ReactFlow
           nodes={displayNodes}
-          edges={edges}
-          onNodeClick={(_, node) => onSelectNode(node.id)}
-          onPaneClick={() => onSelectNode(null)}
-          nodesDraggable={false}
-          nodesConnectable={false}
+          edges={displayEdges}
+          nodeTypes={nodeTypes}
+          onNodeClick={(_, node) => onSelect({ type: "node", id: node.id })}
+          onEdgeClick={(_, edge) => onSelect({ type: "edge", id: edge.id })}
+          onPaneClick={() => onSelect(null)}
+          onConnect={handleConnect}
+          isValidConnection={(connection) =>
+            connection.source !== connection.target
+          }
+          nodesDraggable={true}
+          onNodeDrag={(_, node) => onMoveNode(node.id, node.position)}
+          nodesConnectable={true}
           fitView
+          deleteKeyCode={null}
+          multiSelectionKeyCode={null}
+          selectionKeyCode={null}
         >
           <Background />
           <Controls />

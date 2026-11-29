@@ -97,3 +97,110 @@
 .markdown img {
   max-width: 100%;
 }
+
+.modeControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.modeControls button {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.modeControls button:hover {
+  background-color: var(--background-hover);
+}
+
+.modeControls button.activeMode {
+  background-color: var(--background-primary);
+  border-color: var(--border-color);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > span,
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.markdownField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.editorContainer {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.editorContainer :global(.cm-editor) {
+  font-size: 13px;
+}
+
+.editorContainer :global(.cm-scroller) {
+  overflow: auto;
+}
+
+.relationship {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.endpoint {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--background-secondary);
+}
+
+.direction {
+  text-align: center;
+  font-size: 20px;
+  color: var(--text-muted);
+}

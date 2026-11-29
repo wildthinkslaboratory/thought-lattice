@@ -15,6 +15,17 @@ export type FlowNodeData = {
 
 export type GraphFlowNode = FlowNode<FlowNodeData>;
 
+// const nodes: GraphFlowNode[] = Array.from(graph.nodes.values(), (node) => ({
+//   id: node.id,
+//   type: "lattice",
+//   position: positions.get(node.id) ?? { x: 0, y: 0 },
+//   data: {
+//     label: node.title,
+//     summary: node.summary,
+//     archived: node.archived,
+//   },
+// }));
+
 export interface FlowGraph {
   nodes: GraphFlowNode[];
   edges: FlowEdge[];
@@ -26,6 +37,7 @@ export function toFlowGraph(
 ): FlowGraph {
   const nodes: GraphFlowNode[] = Array.from(graph.nodes.values(), (node) => ({
     id: node.id,
+    type: "lattice",
     position: positions.get(node.id) ?? { x: 0, y: 0 },
     data: {
       label: node.title,

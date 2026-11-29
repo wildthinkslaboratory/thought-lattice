@@ -25,3 +25,47 @@
   background-color: var(--background-canvas);
   overflow: hidden;
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.actions button {
+  padding: 3px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background-color: var(--background-hover);
+}
+
+.canvas :global(.react-flow__edge.selected .react-flow__edge-path) {
+  stroke: var(--accent-color);
+  stroke-width: 2.5px;
+}
+
+.canvas :global(.react-flow__edge) {
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.actions button:disabled:hover {
+  background-color: var(--background-primary);
+}
+
+.actions button.deleteButton:not(:disabled):hover {
+  color: #b91c1c;
+  border-color: #b91c1c;
+  background-color: #fef2f2;
+}
