@@ -37,11 +37,13 @@ export default function ProjectStorageTest() {
 
       // Create an empty project.
 
-      const emptyProject = await createProject(
+      const emptySession = await createProject(
         directory,
         "Control System Investigation",
         "Testing Thought Lattice project storage.",
       );
+
+      const emptyProject = emptySession.project;
 
       log(`Created project: ${emptyProject.metadata.name}`);
       log(`Project ID: ${emptyProject.metadata.id}`);
@@ -59,13 +61,19 @@ export default function ProjectStorageTest() {
 
       // Save the project.
 
-      const savedProject = await saveProject(directory, project);
+      const savedSession = await saveProject({
+        ...emptySession,
+        project,
+      });
+
+      const savedProject = savedSession.project;
 
       log("Project saved.");
 
       // Load the project from disk.
 
-      const loadedProject = await loadProject(directory);
+      const loadedSession = await loadProject(directory);
+      const loadedProject = loadedSession.project;
 
       log("Project loaded.");
 

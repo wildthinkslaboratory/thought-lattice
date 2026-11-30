@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+
 import type { Project } from "../models/Project";
+import type { ProjectSession } from "../models/ProjectSession";
+
 import { selectDirectory } from "../storage/fileSystem";
+
 import {
   createProject,
   loadProject,
@@ -8,14 +12,14 @@ import {
 } from "../storage/projectStorage";
 
 export function useProject() {
-  const [project, setProject] = useState<Project | null>(null);
-  const [directory, setDirectory] = useState<FileSystemDirectoryHandle | null>(
-    null,
-  );
+  const [session, setSession] = useState<ProjectSession | null>(null);
 
   const [isDirty, setIsDirty] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
+
+  const operationInProgress = useRef(false);
 
   function canAbandonProject(): boolean {
     if (!isDirty) {
@@ -25,101 +29,121 @@ export function useProject() {
     return window.confirm("This project has unsaved changes. Discard them?");
   }
 
-  async function newProject(): Promise<boolean> {
-    if (isBusy || !canAbandonProject()) {
+  function beginOperation(): boolean {
+    if (operationInProgress.current) {
       return false;
     }
+
+    operationInProgress.current = true;
 
     setIsBusy(true);
     setError(null);
 
-    try {
-      const selectedDirectory = await selectDirectory();
+    return true;
+  }
 
-      if (!selectedDirectory) {
+  function endOperation(): void {
+    operationInProgress.current = false;
+    setIsBusy(false);
+  }
+
+  function reportError(error: unknown): void {
+    setError(error instanceof Error ? error.message : String(error));
+  }
+
+  async function newProject(): Promise<boolean> {
+    if (operationInProgress.current || !canAbandonProject()) {
+      return false;
+    }
+
+    if (!beginOperation()) {
+      return false;
+    }
+
+    try {
+      const directory = await selectDirectory();
+
+      if (!directory) {
         return false;
       }
 
-      const newProject = await createProject(
-        selectedDirectory,
-        selectedDirectory.name,
-      );
+      const newSession = await createProject(directory, directory.name);
 
-      setProject(newProject);
-      setDirectory(selectedDirectory);
+      setSession(newSession);
       setIsDirty(false);
 
       return true;
     } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
-
+      reportError(error);
       return false;
     } finally {
-      setIsBusy(false);
+      endOperation();
     }
   }
 
   async function openProject(): Promise<boolean> {
-    if (isBusy || !canAbandonProject()) {
+    if (operationInProgress.current || !canAbandonProject()) {
       return false;
     }
 
-    setIsBusy(true);
-    setError(null);
+    if (!beginOperation()) {
+      return false;
+    }
 
     try {
-      const selectedDirectory = await selectDirectory();
+      const directory = await selectDirectory();
 
-      if (!selectedDirectory) {
+      if (!directory) {
         return false;
       }
 
-      const loadedProject = await loadProject(selectedDirectory);
+      const loadedSession = await loadProject(directory);
 
-      setProject(loadedProject);
-      setDirectory(selectedDirectory);
+      setSession(loadedSession);
       setIsDirty(false);
 
       return true;
     } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
-
+      reportError(error);
       return false;
     } finally {
-      setIsBusy(false);
+      endOperation();
     }
   }
 
   async function save(): Promise<boolean> {
-    if (!project || !directory || isBusy) {
+    if (!session || !beginOperation()) {
       return false;
     }
 
-    setIsBusy(true);
-    setError(null);
-
     try {
-      const savedProject = await saveProject(directory, project);
+      const savedSession = await saveProject(session);
 
-      setProject(savedProject);
+      setSession(savedSession);
       setIsDirty(false);
 
       return true;
     } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
-
+      reportError(error);
       return false;
     } finally {
-      setIsBusy(false);
+      endOperation();
     }
   }
 
   function updateProject(update: (project: Project) => Project): void {
-    if (!project || isBusy) {
+    if (!session || operationInProgress.current) {
       return;
     }
 
-    setProject((previous) => (previous ? update(previous) : previous));
+    setSession((previous) =>
+      previous
+        ? {
+            ...previous,
+            project: update(previous.project),
+          }
+        : previous,
+    );
 
     setIsDirty(true);
   }
@@ -129,8 +153,8 @@ export function useProject() {
   }
 
   return {
-    project,
-    directory,
+    project: session?.project ?? null,
+    directory: session?.directory ?? null,
     isDirty,
     isBusy,
     error,

@@ -76,3 +76,14 @@
 
   z-index: 2000;
 }
+
+.error-banner span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error-banner {
+  max-height: 40vh;
+  overflow-y: auto;
+  align-items: flex-start;
+}

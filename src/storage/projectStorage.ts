@@ -26,6 +26,12 @@ import {
 
 import type { FileSnapshot, FileFingerprint } from "../models/FileSnapshot";
 import { fingerprintFile } from "./fileSystem";
+import type { ProjectSession } from "../models/ProjectSession";
+import { compareSnapshots } from "./snapshot";
+import { ProjectConflictError } from "./ProjectConflictError";
+import type { ProjectChanges } from "../models/ProjectChanges";
+
+import { compareProjects, hasProjectChanges } from "./projectChanges";
 
 // project files and directories
 const PROJECT_FILE = "project.json";
@@ -61,7 +67,7 @@ export async function createProject(
   directory: FileSystemDirectoryHandle,
   name: string,
   description: string = "",
-): Promise<Project> {
+): Promise<ProjectSession> {
   if (!(await isEmptyDirectory(directory))) {
     throw new Error("A new project requires an empty directory.");
   }
@@ -73,13 +79,34 @@ export async function createProject(
   };
 
   await writeProject(directory, project);
-  return project;
+
+  const snapshot = await captureProjectSnapshot(directory);
+
+  return {
+    project,
+    savedProject: project,
+    directory,
+    snapshot,
+  };
 }
 
 export async function saveProject(
-  directory: FileSystemDirectoryHandle,
-  project: Project,
-): Promise<Project> {
+  session: ProjectSession,
+): Promise<ProjectSession> {
+  const { directory, project, savedProject, snapshot } = session;
+
+  // Detect external modifications.
+
+  const currentSnapshot = await captureProjectSnapshot(directory);
+
+  const externalChanges = compareSnapshots(snapshot, currentSnapshot);
+
+  if (externalChanges.length > 0) {
+    throw new ProjectConflictError(externalChanges);
+  }
+
+  // Verify project identity.
+
   if (!(await isProjectDirectory(directory))) {
     throw new Error("The selected directory is not a project directory.");
   }
@@ -92,6 +119,16 @@ export async function saveProject(
     throw new Error("The directory belongs to a different project.");
   }
 
+  // Determine what changed inside the application.
+
+  const changes = compareProjects(savedProject, project);
+
+  // Nothing to save.
+
+  if (!hasProjectChanges(changes)) {
+    return session;
+  }
+
   const updatedProject: Project = {
     ...project,
     metadata: {
@@ -100,9 +137,18 @@ export async function saveProject(
     },
   };
 
-  await writeProject(directory, updatedProject);
+  // Write only changed files.
 
-  return updatedProject;
+  await writeProjectChanges(directory, updatedProject, changes, snapshot);
+
+  const updatedSnapshot = await captureProjectSnapshot(directory);
+
+  return {
+    directory,
+    project: updatedProject,
+    savedProject: updatedProject,
+    snapshot: updatedSnapshot,
+  };
 }
 
 async function writeProject(
@@ -133,36 +179,11 @@ async function writeProject(
   await writeTextFile(directory, GRAPH_FILE, graphText);
   await writeTextFile(appDirectory, LAYOUT_FILE, layoutText);
 
-  // Remove obsolete node files.
-  const existingFiles = await listFiles(nodesDirectory);
-  for (const filename of existingFiles) {
-    if (!filename.endsWith(".md") || nodeFiles.has(filename)) {
-      continue;
-    }
-
-    // Only delete files that can be identified as nodes.
-    const text = await readTextFile(nodesDirectory, filename);
-    let node: Node;
-
-    try {
-      node = deserializeNode(text);
-    } catch {
-      // Preserve unrecognized Markdown files.
-      continue;
-    }
-
-    if (getNodeFilename(node.id) !== filename) {
-      continue;
-    }
-
-    await removeFile(nodesDirectory, filename);
-  }
-
   // Write project metadata last.
   await writeTextFile(directory, PROJECT_FILE, projectText);
 }
 
-export async function loadProject(
+async function readProject(
   directory: FileSystemDirectoryHandle,
 ): Promise<Project> {
   if (!(await isProjectDirectory(directory))) {
@@ -241,6 +262,29 @@ export async function loadProject(
   };
 }
 
+export async function loadProject(
+  directory: FileSystemDirectoryHandle,
+): Promise<ProjectSession> {
+  const before = await captureProjectSnapshot(directory);
+
+  const project = await readProject(directory);
+
+  const after = await captureProjectSnapshot(directory);
+
+  const changes = compareSnapshots(before, after);
+
+  if (changes.length > 0) {
+    throw new ProjectConflictError(changes);
+  }
+
+  return {
+    project,
+    savedProject: project,
+    directory,
+    snapshot: after,
+  };
+}
+
 export async function captureProjectSnapshot(
   directory: FileSystemDirectoryHandle,
 ): Promise<FileSnapshot> {
@@ -289,4 +333,81 @@ export async function captureProjectSnapshot(
   }
 
   return snapshot;
+}
+
+async function writeProjectChanges(
+  directory: FileSystemDirectoryHandle,
+  project: Project,
+  changes: ProjectChanges,
+  previousSnapshot: FileSnapshot,
+): Promise<void> {
+  // Serialize all changed data before writing anything.
+
+  const nodeFiles = new Map<string, string>();
+
+  const changedNodeIds = [...changes.addedNodes, ...changes.modifiedNodes];
+
+  for (const id of changedNodeIds) {
+    const node = project.graph.nodes.get(id);
+
+    if (!node) {
+      throw new Error(`Missing changed node: ${id}`);
+    }
+
+    nodeFiles.set(getNodeFilename(id), serializeNode(node));
+  }
+
+  const removedFiles = changes.removedNodes.map(getNodeFilename);
+
+  const graphText = changes.graphChanged ? serializeGraph(project.graph) : null;
+
+  const layoutPath = `${APP_DIRECTORY}/${LAYOUT_FILE}`;
+
+  const layoutText =
+    changes.layoutChanged || !previousSnapshot.has(layoutPath)
+      ? serializeLayout(project.positions)
+      : null;
+
+  const projectText = serializeProjectMetadata(project.metadata);
+
+  // Retrieve the nodes directory.
+
+  const nodesDirectory = await getDirectory(directory, NODES_DIRECTORY);
+
+  // Write new and modified nodes.
+
+  for (const [filename, content] of nodeFiles) {
+    await writeTextFile(nodesDirectory, filename, content);
+  }
+
+  // Write graph information only if edges changed.
+
+  if (graphText !== null) {
+    await writeTextFile(directory, GRAPH_FILE, graphText);
+  }
+
+  // Write layout only if positions changed
+  // or the layout file was previously missing.
+
+  if (layoutText !== null) {
+    const appDirectory = await getDirectory(directory, APP_DIRECTORY, true);
+
+    await writeTextFile(appDirectory, LAYOUT_FILE, layoutText);
+  }
+
+  // Remove explicitly deleted nodes.
+
+  for (const filename of removedFiles) {
+    const path = `${NODES_DIRECTORY}/${filename}`;
+
+    if (!previousSnapshot.has(path)) {
+      throw new Error(`Cannot delete untracked node file: ${path}`);
+    }
+
+    await removeFile(nodesDirectory, filename);
+  }
+
+  // Update project metadata last.
+
+  await writeTextFile(directory, PROJECT_FILE, projectText);
 }

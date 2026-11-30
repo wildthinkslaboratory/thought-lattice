@@ -1,13 +1,12 @@
 import { useState } from "react";
-
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-
 import type { Node, NodeId } from "../../models/Node";
-
 import MarkdownEditor from "./MarkdownEditor";
-
 import styles from "./DocumentPanel.module.css";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 
 type DocumentMode = "preview" | "edit";
 
@@ -61,7 +60,10 @@ export default function DocumentPanel({
           <p className={styles.summary}>{node.summary}</p>
 
           <div className={styles.markdown}>
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown
+              rehypePlugins={[rehypeKatex]}
+              remarkPlugins={[remarkGfm, remarkMath]}
+            >
               {node.content}
             </ReactMarkdown>
           </div>

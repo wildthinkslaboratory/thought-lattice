@@ -1,9 +1,15 @@
+import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { Edge, EdgeId } from "../../models/Edge";
 import type { Node } from "../../models/Node";
-
 import MarkdownEditor from "./MarkdownEditor";
-
 import styles from "./DocumentPanel.module.css";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
+
+type DocumentMode = "preview" | "edit";
 
 interface EdgePanelProps {
   edge: Edge;
@@ -21,10 +27,34 @@ export default function EdgePanel({
   targetNode,
   onUpdateEdge,
 }: EdgePanelProps) {
+  const [mode, setMode] = useState<DocumentMode>("preview");
+
   return (
     <section className={styles.panel}>
-      <header className={styles.header}>Relationship</header>
+      <header className={styles.header}>
+        <span>Relationship</span>
+        {edge && (
+          <div className={styles.modeControls}>
+            <button
+              type="button"
+              aria-pressed={mode === "preview"}
+              className={mode === "preview" ? styles.activeMode : undefined}
+              onClick={() => setMode("preview")}
+            >
+              Preview
+            </button>
 
+            <button
+              type="button"
+              aria-pressed={mode === "edit"}
+              className={mode === "edit" ? styles.activeMode : undefined}
+              onClick={() => setMode("edit")}
+            >
+              Edit
+            </button>
+          </div>
+        )}
+      </header>
       <div className={styles.editor}>
         <div className={styles.relationship}>
           <div className={styles.endpoint}>
@@ -55,17 +85,32 @@ export default function EdgePanel({
           />
         </label>
 
-        <div className={styles.markdownField}>
-          <span className={styles.fieldLabel}>Annotation</span>
+        {!edge ? (
+          <div className={styles.empty}>No node selected</div>
+        ) : mode === "preview" ? (
+          <article key={edge.id} className={styles.content}>
+            <div className={styles.markdown}>
+              <ReactMarkdown
+                rehypePlugins={[rehypeKatex]}
+                remarkPlugins={[remarkGfm, remarkMath]}
+              >
+                {edge.annotation}
+              </ReactMarkdown>
+            </div>
+          </article>
+        ) : (
+          <div className={styles.markdownField}>
+            <span className={styles.fieldLabel}>Annotation</span>
 
-          <div className={styles.editorContainer}>
-            <MarkdownEditor
-              key={edge.id}
-              value={edge.annotation ?? ""}
-              onChange={(annotation) => onUpdateEdge(edge.id, { annotation })}
-            />
+            <div className={styles.editorContainer}>
+              <MarkdownEditor
+                key={edge.id}
+                value={edge.annotation ?? ""}
+                onChange={(annotation) => onUpdateEdge(edge.id, { annotation })}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

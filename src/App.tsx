@@ -1,13 +1,9 @@
 import { useState, useEffect } from "react";
 
 import MainToolbar from "./components/navigation/MainToolbar";
-
 import GraphPanel from "./components/graph/GraphPanel";
-
 import DocumentPanel from "./components/document/DocumentPanel";
-
 import EdgePanel from "./components/document/EdgePanel";
-
 import type { Node, NodeId } from "./models/Node";
 import type { Edge, EdgeId } from "./models/Edge";
 import type { Position } from "./models/Position";
