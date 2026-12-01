@@ -37,6 +37,10 @@ export default function App() {
     save,
     updateProject,
     clearError,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useProject();
 
   const [selection, setSelection] = useState<Selection>(null);
@@ -53,6 +57,24 @@ export default function App() {
     if (await openProject()) {
       setSelection(null);
     }
+  }
+
+  function handleUndo(): void {
+    if (!canUndo || isBusy) {
+      return;
+    }
+
+    undo();
+    setSelection(null);
+  }
+
+  function handleRedo(): void {
+    if (!canRedo || isBusy) {
+      return;
+    }
+
+    redo();
+    setSelection(null);
   }
 
   // Protect against closing or refreshing the browser.
@@ -228,6 +250,10 @@ export default function App() {
         onNewProject={handleNewProject}
         onOpenProject={handleOpenProject}
         onSaveProject={save}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
       />
 
       {project ? (

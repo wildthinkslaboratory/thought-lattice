@@ -1,7 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 
 import type { Project } from "../models/Project";
-import type { ProjectSession } from "../models/ProjectSession";
+import type { ProjectState } from "../models/ProjectState";
 
 import { selectDirectory } from "../storage/fileSystem";
 
@@ -11,15 +11,39 @@ import {
   saveProject,
 } from "../storage/projectStorage";
 
-export function useProject() {
-  const [session, setSession] = useState<ProjectSession | null>(null);
+import { canUndo, canRedo } from "../history/operations";
 
-  const [isDirty, setIsDirty] = useState(false);
+import {
+  createProjectState,
+  getProjectSession,
+  updateProjectState,
+  undoProjectState,
+  redoProjectState,
+  acceptSavedSession,
+  isProjectDirty,
+} from "../history/projectHistory";
+
+export function useProject() {
+  const [state, setState] = useState<ProjectState | null>(null);
+
   const [isBusy, setIsBusy] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
 
   const operationInProgress = useRef(false);
+
+  const project = state?.history.present ?? null;
+
+  const directory = state?.session.directory ?? null;
+
+  const isDirty = useMemo(
+    () => state !== null && isProjectDirty(state),
+    [state],
+  );
+
+  const undoAvailable = state !== null && canUndo(state.history);
+
+  const redoAvailable = state !== null && canRedo(state.history);
 
   function canAbandonProject(): boolean {
     if (!isDirty) {
@@ -67,10 +91,9 @@ export function useProject() {
         return false;
       }
 
-      const newSession = await createProject(directory, directory.name);
+      const session = await createProject(directory, directory.name);
 
-      setSession(newSession);
-      setIsDirty(false);
+      setState(createProjectState(session));
 
       return true;
     } catch (error) {
@@ -97,10 +120,9 @@ export function useProject() {
         return false;
       }
 
-      const loadedSession = await loadProject(directory);
+      const session = await loadProject(directory);
 
-      setSession(loadedSession);
-      setIsDirty(false);
+      setState(createProjectState(session));
 
       return true;
     } catch (error) {
@@ -112,15 +134,18 @@ export function useProject() {
   }
 
   async function save(): Promise<boolean> {
-    if (!session || !beginOperation()) {
+    if (!state || !beginOperation()) {
       return false;
     }
 
     try {
+      const session = getProjectSession(state);
+
       const savedSession = await saveProject(session);
 
-      setSession(savedSession);
-      setIsDirty(false);
+      setState((previous) =>
+        previous ? acceptSavedSession(previous, savedSession) : previous,
+      );
 
       return true;
     } catch (error) {
@@ -131,21 +156,33 @@ export function useProject() {
     }
   }
 
-  function updateProject(update: (project: Project) => Project): void {
-    if (!session || operationInProgress.current) {
+  function updateProject(
+    update: (project: Project) => Project,
+    grouped: boolean = false,
+  ): void {
+    if (operationInProgress.current) {
       return;
     }
 
-    setSession((previous) =>
-      previous
-        ? {
-            ...previous,
-            project: update(previous.project),
-          }
-        : previous,
+    setState((previous) =>
+      previous ? updateProjectState(previous, update, grouped) : previous,
     );
+  }
 
-    setIsDirty(true);
+  function undo(): void {
+    if (operationInProgress.current) {
+      return;
+    }
+
+    setState((previous) => (previous ? undoProjectState(previous) : previous));
+  }
+
+  function redo(): void {
+    if (operationInProgress.current) {
+      return;
+    }
+
+    setState((previous) => (previous ? redoProjectState(previous) : previous));
   }
 
   function clearError(): void {
@@ -153,8 +190,8 @@ export function useProject() {
   }
 
   return {
-    project: session?.project ?? null,
-    directory: session?.directory ?? null,
+    project,
+    directory,
     isDirty,
     isBusy,
     error,
@@ -163,5 +200,9 @@ export function useProject() {
     save,
     updateProject,
     clearError,
+    undo,
+    redo,
+    canUndo: undoAvailable,
+    canRedo: redoAvailable,
   };
 }
