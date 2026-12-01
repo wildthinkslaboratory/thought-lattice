@@ -63,6 +63,11 @@ export default function DocumentPanel({
             <ReactMarkdown
               rehypePlugins={[rehypeKatex]}
               remarkPlugins={[remarkGfm, remarkMath]}
+              components={{
+                a: ({ node, ...props }) => (
+                  <a {...props} target="_blank" rel="noopener noreferrer" />
+                ),
+              }}
             >
               {node.content}
             </ReactMarkdown>

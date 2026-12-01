@@ -1,9 +1,27 @@
 // Functions for reading and writing to files
-
+/** Included functions:
+ *
+ * isFileSystemSupported -
+ * selectDirectory
+ * getDirectory
+ * readTextFile
+ * writeTextFile
+ * isNotFoundError
+ * fileExists
+ * directoryExists
+ * listFiles
+ * listDirectories
+ * removeFile
+ * removeDirectory
+ * hasPermission
+ * requestPermission
+ * fingerprintFile
+ *
+ */
 import type { FileFingerprint } from "../models/FileSnapshot";
-
 export type AccessMode = "read" | "readwrite";
 
+// checks out the directory picker function and makes sure it's there
 export function isFileSystemSupported(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -29,7 +47,7 @@ export async function selectDirectory(
   }
 }
 
-export async function getDirectory(
+export async function getSubDirectory(
   parent: FileSystemDirectoryHandle,
   name: string,
   create: boolean = false,
@@ -183,6 +201,10 @@ export async function requestPermission(
   return permission === "granted";
 }
 
+// a file finger print is the size of the file together
+// with a hash of it's contents. This is a way to build a smaller
+// finger print that can be used to see if two versions of the file
+// are different.
 export async function fingerprintFile(
   directory: FileSystemDirectoryHandle,
   filename: string,

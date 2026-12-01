@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   isFileSystemSupported,
   selectDirectory,
-  getDirectory,
+  getSubDirectory,
   readTextFile,
   writeTextFile,
   fileExists,
@@ -46,7 +46,7 @@ export default function FileSystemTest() {
 
       const directoryName = `thought-lattice-test-${crypto.randomUUID()}`;
 
-      const directory = await getDirectory(root, directoryName, true);
+      const directory = await getSubDirectory(root, directoryName, true);
 
       log(`Created directory: ${directory.name}`);
 

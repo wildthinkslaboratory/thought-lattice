@@ -14,7 +14,7 @@ import {
 } from "./projectSerializer";
 
 import {
-  getDirectory,
+  getSubDirectory,
   readTextFile,
   writeTextFile,
   fileExists,
@@ -96,9 +96,7 @@ export async function saveProject(
   const { directory, project, savedProject, snapshot } = session;
 
   // Detect external modifications.
-
   const currentSnapshot = await captureProjectSnapshot(directory);
-
   const externalChanges = compareSnapshots(snapshot, currentSnapshot);
 
   if (externalChanges.length > 0) {
@@ -106,7 +104,6 @@ export async function saveProject(
   }
 
   // Verify project identity.
-
   if (!(await isProjectDirectory(directory))) {
     throw new Error("The selected directory is not a project directory.");
   }
@@ -120,11 +117,9 @@ export async function saveProject(
   }
 
   // Determine what changed inside the application.
-
   const changes = compareProjects(savedProject, project);
 
   // Nothing to save.
-
   if (!hasProjectChanges(changes)) {
     return session;
   }
@@ -138,7 +133,6 @@ export async function saveProject(
   };
 
   // Write only changed files.
-
   await writeProjectChanges(directory, updatedProject, changes, snapshot);
 
   const updatedSnapshot = await captureProjectSnapshot(directory);
@@ -166,9 +160,13 @@ async function writeProject(
   }
 
   // Create or retrieve the project directories.
-  const nodesDirectory = await getDirectory(directory, NODES_DIRECTORY, true);
-  const appDirectory = await getDirectory(directory, APP_DIRECTORY, true);
-  await getDirectory(directory, ATTACHMENTS_DIRECTORY, true);
+  const nodesDirectory = await getSubDirectory(
+    directory,
+    NODES_DIRECTORY,
+    true,
+  );
+  const appDirectory = await getSubDirectory(directory, APP_DIRECTORY, true);
+  await getSubDirectory(directory, ATTACHMENTS_DIRECTORY, true);
 
   // Write all current node files.
   for (const [filename, content] of nodeFiles) {
@@ -196,7 +194,7 @@ async function readProject(
   );
 
   // Load individual nodes.
-  const nodesDirectory = await getDirectory(directory, NODES_DIRECTORY);
+  const nodesDirectory = await getSubDirectory(directory, NODES_DIRECTORY);
   const filenames = await listFiles(nodesDirectory);
   const nodes: Node[] = [];
   for (const filename of filenames) {
@@ -232,7 +230,7 @@ async function readProject(
   let positions = new Map<NodeId, Position>();
 
   if (await directoryExists(directory, APP_DIRECTORY)) {
-    const appDirectory = await getDirectory(directory, APP_DIRECTORY);
+    const appDirectory = await getSubDirectory(directory, APP_DIRECTORY);
 
     if (await fileExists(appDirectory, LAYOUT_FILE)) {
       positions = deserializeLayout(
@@ -300,15 +298,15 @@ export async function captureProjectSnapshot(
     }
   }
 
+  // add the project and graph files to the set of snapshots
   await captureFile(directory, PROJECT_FILE, PROJECT_FILE);
-
   await captureFile(directory, GRAPH_FILE, GRAPH_FILE);
 
   if (await directoryExists(directory, NODES_DIRECTORY)) {
-    const nodesDirectory = await getDirectory(directory, NODES_DIRECTORY);
-
+    const nodesDirectory = await getSubDirectory(directory, NODES_DIRECTORY);
     const filenames = await listFiles(nodesDirectory);
 
+    // add finger prints of the node files to the snapshot
     for (const filename of filenames) {
       if (!filename.endsWith(".md")) {
         continue;
@@ -322,8 +320,10 @@ export async function captureProjectSnapshot(
     }
   }
 
+  // finally we had a finger print of the app directory to the snapshot
+  // this has the node positions of the graph
   if (await directoryExists(directory, APP_DIRECTORY)) {
-    const appDirectory = await getDirectory(directory, APP_DIRECTORY);
+    const appDirectory = await getSubDirectory(directory, APP_DIRECTORY);
 
     await captureFile(
       appDirectory,
@@ -342,72 +342,56 @@ async function writeProjectChanges(
   previousSnapshot: FileSnapshot,
 ): Promise<void> {
   // Serialize all changed data before writing anything.
-
   const nodeFiles = new Map<string, string>();
-
   const changedNodeIds = [...changes.addedNodes, ...changes.modifiedNodes];
+  console.log("number of changed nodes", changedNodeIds.length);
 
   for (const id of changedNodeIds) {
     const node = project.graph.nodes.get(id);
-
     if (!node) {
       throw new Error(`Missing changed node: ${id}`);
     }
-
     nodeFiles.set(getNodeFilename(id), serializeNode(node));
   }
 
   const removedFiles = changes.removedNodes.map(getNodeFilename);
-
   const graphText = changes.graphChanged ? serializeGraph(project.graph) : null;
-
   const layoutPath = `${APP_DIRECTORY}/${LAYOUT_FILE}`;
-
   const layoutText =
     changes.layoutChanged || !previousSnapshot.has(layoutPath)
       ? serializeLayout(project.positions)
       : null;
-
   const projectText = serializeProjectMetadata(project.metadata);
 
   // Retrieve the nodes directory.
-
-  const nodesDirectory = await getDirectory(directory, NODES_DIRECTORY);
+  const nodesDirectory = await getSubDirectory(directory, NODES_DIRECTORY);
 
   // Write new and modified nodes.
-
   for (const [filename, content] of nodeFiles) {
     await writeTextFile(nodesDirectory, filename, content);
   }
 
   // Write graph information only if edges changed.
-
   if (graphText !== null) {
     await writeTextFile(directory, GRAPH_FILE, graphText);
   }
 
   // Write layout only if positions changed
   // or the layout file was previously missing.
-
   if (layoutText !== null) {
-    const appDirectory = await getDirectory(directory, APP_DIRECTORY, true);
-
+    const appDirectory = await getSubDirectory(directory, APP_DIRECTORY, true);
     await writeTextFile(appDirectory, LAYOUT_FILE, layoutText);
   }
 
   // Remove explicitly deleted nodes.
-
   for (const filename of removedFiles) {
     const path = `${NODES_DIRECTORY}/${filename}`;
-
     if (!previousSnapshot.has(path)) {
       throw new Error(`Cannot delete untracked node file: ${path}`);
     }
-
     await removeFile(nodesDirectory, filename);
   }
 
   // Update project metadata last.
-
   await writeTextFile(directory, PROJECT_FILE, projectText);
 }

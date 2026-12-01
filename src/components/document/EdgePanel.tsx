@@ -93,6 +93,11 @@ export default function EdgePanel({
               <ReactMarkdown
                 rehypePlugins={[rehypeKatex]}
                 remarkPlugins={[remarkGfm, remarkMath]}
+                components={{
+                  a: ({ node, ...props }) => (
+                    <a {...props} target="_blank" rel="noopener noreferrer" />
+                  ),
+                }}
               >
                 {edge.annotation}
               </ReactMarkdown>
