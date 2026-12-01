@@ -1,7 +1,6 @@
-import { useState } from "react";
-
 import styles from "./MainToolbar.module.css";
 import { shortcuts, shortcutLabel } from "../../commands/shortcuts";
+import { useState, useRef, useEffect } from "react";
 
 interface MainToolbarProps {
   projectName: string | null;
@@ -30,6 +29,26 @@ export default function MainToolbar({
 }: MainToolbarProps) {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const [editMenuOpen, setEditMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent): void {
+      if (
+        menuRef.current &&
+        event.target instanceof Node &&
+        !menuRef.current.contains(event.target)
+      ) {
+        setFileMenuOpen(false);
+        setEditMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
 
   function execute(action: () => void): void {
     setFileMenuOpen(false);
@@ -42,7 +61,7 @@ export default function MainToolbar({
     <header className={styles.toolbar}>
       <span className={styles.appTitle}>Thought Lattice</span>
 
-      <nav className={styles.menu}>
+      <nav ref={menuRef} className={styles.menu}>
         <div className={styles.menuContainer}>
           <button
             type="button"

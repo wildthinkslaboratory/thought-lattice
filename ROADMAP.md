@@ -8,9 +8,9 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Local project creation, opening and saving
 - [x] Incremental saving
 - [x] Basic undo and redo
-- [ ] Grouped undo and redo
-- [ ] CodeMirror undo integration
-- [ ] Keyboard shortcuts
+- [x] Grouped undo and redo
+- [x] CodeMirror undo integration
+- [x] Keyboard shortcuts
 - [ ] Resizable graph and document panels
 - [ ] Project metadata editing
 - [ ] Close project
