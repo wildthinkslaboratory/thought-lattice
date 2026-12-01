@@ -8,7 +8,6 @@ import type { Node, NodeId } from "./models/Node";
 import type { Edge, EdgeId } from "./models/Edge";
 import type { Position } from "./models/Position";
 import type { Selection } from "./models/Selection";
-
 import { createNode, createEdge } from "./models/factories";
 
 import {
@@ -21,8 +20,8 @@ import {
 } from "./graph/operations";
 
 import { getNewNodePosition } from "./layout/placement";
-
 import { useProject } from "./hooks/useProject";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
 import "./App.css";
 
@@ -36,6 +35,8 @@ export default function App() {
     openProject,
     save,
     updateProject,
+    beginGroup,
+    endGroup,
     clearError,
     undo,
     redo,
@@ -65,7 +66,6 @@ export default function App() {
     }
 
     undo();
-    setSelection(null);
   }
 
   function handleRedo(): void {
@@ -74,7 +74,59 @@ export default function App() {
     }
 
     redo();
-    setSelection(null);
+  }
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.defaultPrevented || event.isComposing) {
+        return;
+      }
+
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+        return;
+      }
+
+      if (event.key.toLowerCase() !== "z") {
+        return;
+      }
+
+      const target = event.target;
+
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, .cm-editor"))
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (isBusy) {
+        return;
+      }
+
+      if (event.shiftKey) {
+        if (canRedo) {
+          redo();
+        }
+      } else {
+        if (canUndo) {
+          undo();
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isBusy, canUndo, canRedo, undo, redo]);
+
+  function handleSelect(nextSelection: Selection): void {
+    endGroup();
+    setSelection(nextSelection);
   }
 
   // Protect against closing or refreshing the browser.
@@ -155,6 +207,16 @@ export default function App() {
 
   function handleMoveNode(nodeId: NodeId, position: Position) {
     updateProject((previous) => {
+      const oldPosition = previous.positions.get(nodeId);
+
+      if (
+        oldPosition &&
+        oldPosition.x === position.x &&
+        oldPosition.y === position.y
+      ) {
+        return previous;
+      }
+
       const positions = new Map(previous.positions);
 
       positions.set(nodeId, position);
@@ -239,6 +301,24 @@ export default function App() {
     setSelection(null);
   }
 
+  useKeyboardShortcuts({
+    isBusy,
+    hasProject: project !== null,
+    isDirty,
+    hasSelection: selection !== null,
+    canUndo,
+    canRedo,
+
+    onNewProject: handleNewProject,
+    onOpenProject: handleOpenProject,
+    onSaveProject: save,
+    onUndo: handleUndo,
+    onRedo: handleRedo,
+    onCreateNode: handleCreateNode,
+    onDeleteSelection: handleDeleteSelection,
+    onClearSelection: () => handleSelect(null),
+  });
+
   // Render the application.
 
   return (
@@ -262,11 +342,13 @@ export default function App() {
             graph={project.graph}
             positions={project.positions}
             selection={selection}
-            onSelect={setSelection}
+            onSelect={handleSelect}
             onCreateNode={handleCreateNode}
             onCreateEdge={handleCreateEdge}
             onMoveNode={handleMoveNode}
             onDeleteSelection={handleDeleteSelection}
+            onBeginUndoGroup={beginGroup}
+            onEndUndoGroup={endGroup}
           />
 
           <div className="panel-divider" />
@@ -277,11 +359,15 @@ export default function App() {
               sourceNode={sourceNode}
               targetNode={targetNode}
               onUpdateEdge={handleUpdateEdge}
+              onBeginUndoGroup={beginGroup}
+              onEndUndoGroup={endGroup}
             />
           ) : (
             <DocumentPanel
               node={selectedNode}
               onUpdateNode={handleUpdateNode}
+              onBeginUndoGroup={beginGroup}
+              onEndUndoGroup={endGroup}
             />
           )}
         </main>

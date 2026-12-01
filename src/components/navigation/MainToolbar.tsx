@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import styles from "./MainToolbar.module.css";
+import { shortcuts, shortcutLabel } from "../../commands/shortcuts";
 
 interface MainToolbarProps {
   projectName: string | null;
@@ -57,11 +58,17 @@ export default function MainToolbar({
           {fileMenuOpen && (
             <div className={styles.dropdown}>
               <button type="button" onClick={() => execute(onNewProject)}>
-                New Project
+                <span>New Project</span>
+                <span className={styles.shortcut}>
+                  {shortcutLabel(shortcuts.newProject)}
+                </span>
               </button>
 
               <button type="button" onClick={() => execute(onOpenProject)}>
-                Open Project
+                <span>Open Project</span>
+                <span className={styles.shortcut}>
+                  {shortcutLabel(shortcuts.openProject)}
+                </span>
               </button>
 
               <hr />
@@ -71,7 +78,10 @@ export default function MainToolbar({
                 disabled={!projectName || !isDirty}
                 onClick={() => execute(onSaveProject)}
               >
-                Save Project
+                <span>Save Project</span>
+                <span className={styles.shortcut}>
+                  {shortcutLabel(shortcuts.saveProject)}
+                </span>
               </button>
             </div>
           )}
@@ -92,17 +102,25 @@ export default function MainToolbar({
           {editMenuOpen && (
             <div className={styles.dropdown}>
               <button
+                type="button"
                 disabled={!canUndo || isBusy}
                 onClick={() => execute(onUndo)}
               >
-                Undo
+                <span>Undo</span>
+                <span className={styles.shortcut}>
+                  {shortcutLabel(shortcuts.undo)}
+                </span>
               </button>
 
               <button
+                type="button"
                 disabled={!canRedo || isBusy}
                 onClick={() => execute(onRedo)}
               >
-                Redo
+                <span>Redo</span>
+                <span className={styles.shortcut}>
+                  {shortcutLabel(shortcuts.redo)}
+                </span>
               </button>
             </div>
           )}

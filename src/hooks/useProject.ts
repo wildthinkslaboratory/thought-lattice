@@ -21,6 +21,8 @@ import {
   redoProjectState,
   acceptSavedSession,
   isProjectDirty,
+  beginUndoGroup,
+  endUndoGroup,
 } from "../history/projectHistory";
 
 export function useProject() {
@@ -156,16 +158,25 @@ export function useProject() {
     }
   }
 
-  function updateProject(
-    update: (project: Project) => Project,
-    grouped: boolean = false,
-  ): void {
+  function beginGroup(): void {
+    if (operationInProgress.current) {
+      return;
+    }
+
+    setState((previous) => (previous ? beginUndoGroup(previous) : previous));
+  }
+
+  function endGroup(): void {
+    setState((previous) => (previous ? endUndoGroup(previous) : previous));
+  }
+
+  function updateProject(update: (project: Project) => Project): void {
     if (operationInProgress.current) {
       return;
     }
 
     setState((previous) =>
-      previous ? updateProjectState(previous, update, grouped) : previous,
+      previous ? updateProjectState(previous, update) : previous,
     );
   }
 
@@ -199,6 +210,8 @@ export function useProject() {
     openProject,
     save,
     updateProject,
+    beginGroup,
+    endGroup,
     clearError,
     undo,
     redo,

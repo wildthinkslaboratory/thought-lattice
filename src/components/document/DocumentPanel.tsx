@@ -15,11 +15,15 @@ type DocumentChanges = Partial<Pick<Node, "title" | "summary" | "content">>;
 interface DocumentPanelProps {
   node: Node | undefined;
   onUpdateNode: (nodeId: NodeId, changes: DocumentChanges) => void;
+  onBeginUndoGroup: () => void;
+  onEndUndoGroup: () => void;
 }
 
 export default function DocumentPanel({
   node,
   onUpdateNode,
+  onBeginUndoGroup,
+  onEndUndoGroup,
 }: DocumentPanelProps) {
   const [mode, setMode] = useState<DocumentMode>("preview");
 
@@ -34,7 +38,10 @@ export default function DocumentPanel({
               type="button"
               aria-pressed={mode === "preview"}
               className={mode === "preview" ? styles.activeMode : undefined}
-              onClick={() => setMode("preview")}
+              onClick={() => {
+                onEndUndoGroup();
+                setMode("preview");
+              }}
             >
               Preview
             </button>
@@ -86,6 +93,8 @@ export default function DocumentPanel({
                   title: event.target.value,
                 })
               }
+              onFocus={onBeginUndoGroup}
+              onBlur={onEndUndoGroup}
             />
           </label>
 
@@ -100,6 +109,8 @@ export default function DocumentPanel({
                   summary: event.target.value,
                 })
               }
+              onFocus={onBeginUndoGroup}
+              onBlur={onEndUndoGroup}
             />
           </label>
 
@@ -114,6 +125,8 @@ export default function DocumentPanel({
                     content,
                   })
                 }
+                onBeginUndoGroup={onBeginUndoGroup}
+                onEndUndoGroup={onEndUndoGroup}
               />
             </div>
           </div>

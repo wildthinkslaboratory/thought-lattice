@@ -18,6 +18,7 @@ export function createProjectState(session: ProjectSession): ProjectState {
   return {
     session: sessionData,
     history: createHistory(project),
+    undoGroupStatus: "inactive",
   };
 }
 
@@ -32,13 +33,13 @@ export function getProjectSession(state: ProjectState): ProjectSession {
 export function updateProjectState(
   state: ProjectState,
   update: (project: Project) => Project,
-  grouped: boolean = false,
 ): ProjectState {
   const project = update(state.history.present);
 
-  const history = grouped
-    ? replacePresent(state.history, project)
-    : pushHistory(state.history, project);
+  const history =
+    state.undoGroupStatus === "updating"
+      ? replacePresent(state.history, project)
+      : pushHistory(state.history, project);
 
   if (history === state.history) {
     return state;
@@ -47,33 +48,27 @@ export function updateProjectState(
   return {
     ...state,
     history,
+    undoGroupStatus:
+      state.undoGroupStatus === "started" ? "updating" : state.undoGroupStatus,
   };
 }
 
 export function undoProjectState(state: ProjectState): ProjectState {
   const history = undo(state.history);
 
-  if (history === state.history) {
-    return state;
-  }
-
-  return {
+  return endUndoGroup({
     ...state,
     history,
-  };
+  });
 }
 
 export function redoProjectState(state: ProjectState): ProjectState {
   const history = redo(state.history);
 
-  if (history === state.history) {
-    return state;
-  }
-
-  return {
+  return endUndoGroup({
     ...state,
     history,
-  };
+  });
 }
 
 export function acceptSavedSession(
@@ -89,6 +84,8 @@ export function acceptSavedSession(
       ...state.history,
       present: project,
     },
+
+    undoGroupStatus: "inactive",
   };
 }
 
@@ -110,4 +107,26 @@ export function isProjectDirty(state: ProjectState): boolean {
   };
 
   return hasProjectChanges(compareProjects(savedProject, normalizedProject));
+}
+
+export function beginUndoGroup(state: ProjectState): ProjectState {
+  if (state.undoGroupStatus !== "inactive") {
+    return state;
+  }
+
+  return {
+    ...state,
+    undoGroupStatus: "started",
+  };
+}
+
+export function endUndoGroup(state: ProjectState): ProjectState {
+  if (state.undoGroupStatus === "inactive") {
+    return state;
+  }
+
+  return {
+    ...state,
+    undoGroupStatus: "inactive",
+  };
 }

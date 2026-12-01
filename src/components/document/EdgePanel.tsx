@@ -19,6 +19,8 @@ interface EdgePanelProps {
     edgeId: EdgeId,
     changes: Partial<Pick<Edge, "label" | "annotation">>,
   ) => void;
+  onBeginUndoGroup: () => void;
+  onEndUndoGroup: () => void;
 }
 
 export default function EdgePanel({
@@ -26,6 +28,8 @@ export default function EdgePanel({
   sourceNode,
   targetNode,
   onUpdateEdge,
+  onBeginUndoGroup,
+  onEndUndoGroup,
 }: EdgePanelProps) {
   const [mode, setMode] = useState<DocumentMode>("preview");
 
@@ -82,6 +86,8 @@ export default function EdgePanel({
                 label: event.target.value,
               })
             }
+            onFocus={onBeginUndoGroup}
+            onBlur={onEndUndoGroup}
           />
         </label>
 
@@ -112,6 +118,8 @@ export default function EdgePanel({
                 key={edge.id}
                 value={edge.annotation ?? ""}
                 onChange={(annotation) => onUpdateEdge(edge.id, { annotation })}
+                onBeginUndoGroup={onBeginUndoGroup}
+                onEndUndoGroup={onEndUndoGroup}
               />
             </div>
           </div>

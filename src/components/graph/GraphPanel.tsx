@@ -29,6 +29,8 @@ interface GraphPanelProps {
   onCreateEdge: (source: NodeId, target: NodeId) => void;
   onMoveNode: (nodeId: NodeId, position: Position) => void;
   onDeleteSelection: () => void;
+  onBeginUndoGroup: () => void;
+  onEndUndoGroup: () => void;
 }
 
 export default function GraphPanel({
@@ -40,6 +42,8 @@ export default function GraphPanel({
   onCreateEdge,
   onMoveNode,
   onDeleteSelection,
+  onBeginUndoGroup,
+  onEndUndoGroup,
 }: GraphPanelProps) {
   const { nodes, edges } = useMemo(
     () => toFlowGraph(graph, positions),
@@ -106,7 +110,12 @@ export default function GraphPanel({
             connection.source !== connection.target
           }
           nodesDraggable={true}
+          onNodeDragStart={() => onBeginUndoGroup()}
           onNodeDrag={(_, node) => onMoveNode(node.id, node.position)}
+          onNodeDragStop={(_, node) => {
+            onMoveNode(node.id, node.position);
+            onEndUndoGroup();
+          }}
           nodesConnectable={true}
           fitView
           deleteKeyCode={null}
