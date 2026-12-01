@@ -1,4 +1,43 @@
 .panel {
+  /* Graph canvas */
+  --graph-background: var(--background-canvas);
+  --graph-grid-color: #cbd0d8;
+
+  /* Node dimensions */
+  --node-width: 240px;
+  --node-min-height: 70px;
+  --node-border-radius: 6px;
+
+  /* Node appearance */
+  --node-background: #ffffff;
+  --node-border-color: #a0a0a0;
+  --node-border-width: 1px;
+  --node-hover-color: #334155;
+  --node-selected-color: var(--accent-color);
+  --node-shadow: 0 2px 5px rgb(0 0 0 / 12%);
+  --node-hover-shadow: 0 2px 5px rgb(0 0 0 / 30%);
+  --node-select-shadow: 0 2px 5px rgb(0 0 0 / 30%);
+  --node-archived-opacity: 0.5;
+
+  /* Node typography */
+  --node-title-color: #233245;
+  --node-title-size: 14px;
+  --node-title-weight: 650;
+  --node-summary-color: #526174;
+  --node-summary-size: 12px;
+  --node-summary-divider-color: #d0d5dc;
+
+  /* Connection handles */
+  --handle-size: 8px;
+  --handle-color: #657487;
+
+  /* Edges */
+  --edge-color: #64748b;
+  --edge-width: 1px;
+  --edge-selected-color: var(--accent-color);
+  --edge-selected-width: 3px;
+
+  /* Panel layout */
   display: grid;
   grid-template-rows: 36px minmax(0, 1fr);
   min-width: 0;
@@ -22,7 +61,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  background-color: var(--background-canvas);
+  background-color: var(--graph-background);
   overflow: hidden;
 }
 
@@ -46,13 +85,22 @@
   background-color: var(--background-hover);
 }
 
+.canvas :global(.react-flow__edge-path) {
+  stroke: var(--edge-color);
+  stroke-width: var(--edge-width);
+}
+
 .canvas :global(.react-flow__edge.selected .react-flow__edge-path) {
-  stroke: var(--accent-color);
-  stroke-width: 2.5px;
+  stroke: var(--edge-selected-color);
+  stroke-width: var(--edge-selected-width);
 }
 
 .canvas :global(.react-flow__edge) {
   cursor: pointer;
+}
+
+.canvas :global(.react-flow__background) {
+  --xy-background-pattern-color: var(--graph-grid-color);
 }
 
 .actions button:disabled {

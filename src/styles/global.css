@@ -9,7 +9,7 @@
 
   --background-primary: #ffffff;
   --background-secondary: #f4f4f4;
-  --background-canvas: #fafafa;
+  --background-canvas: #f6f6f6;
   --background-hover: #e5e5e5;
 
   --text-primary: #222222;
@@ -19,7 +19,7 @@
 
   color: var(--text-primary);
   background-color: var(--background-primary);
-  --accent-color: #2563eb;
+  --accent-color: #0696f6;
 }
 
 * {

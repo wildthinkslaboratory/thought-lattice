@@ -1,52 +1,54 @@
 .node {
-  width: 240px;
-  min-height: 70px;
+  width: var(--node-width);
+  min-height: var(--node-min-height);
   padding: 12px 14px;
 
-  background-color: var(--background-primary);
-  color: var(--text-primary);
+  background-color: var(--node-background);
+  color: var(--node-title-color);
 
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border: var(--node-border-width) solid var(--node-border-color);
+  border-radius: var(--node-border-radius);
 
-  box-shadow: 0 2px 4px rgb(0 0 0 / 8%);
+  box-shadow: var(--node-shadow);
   cursor: grab;
 }
 
 .node:hover {
-  border-color: var(--text-muted);
+  border-color: var(--node-hover-color);
+  box-shadow: var(--node-hover-shadow);
 }
 
 .node.selected {
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 1px var(--accent-color);
+  border-color: var(--node-selected-color);
+  box-shadow: 0 0 0 1px var(--node-selected-color);
 }
 
 .node.archived {
-  opacity: 0.5;
+  opacity: var(--node-archived-opacity);
 }
 
 .title {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--node-title-size);
+  font-weight: var(--node-title-weight);
+  color: var(--node-title-color);
   overflow-wrap: anywhere;
 }
 
 .summary {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--node-summary-divider-color);
 
-  font-size: 12px;
+  font-size: var(--node-summary-size);
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--node-summary-color);
 
   overflow-wrap: anywhere;
 }
 
 .node :global(.react-flow__handle) {
-  width: 8px;
-  height: 8px;
-  background-color: var(--text-muted);
-  border: 1px solid var(--background-primary);
+  width: var(--handle-size);
+  height: var(--handle-size);
+  background-color: var(--handle-color);
+  border: 1px solid var(--node-background);
 }

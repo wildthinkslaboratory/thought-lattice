@@ -13,6 +13,9 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Keyboard shortcuts
 - [x] Resizable graph and document panels
 - [x] Project metadata editing
+- [ ] improve graph appearance
+- [ ] Compact node display
+- [ ] Node summaries on hover
 - [ ] Close project
 - [ ] Autosaving?
 - [ ] Build some maps
@@ -42,8 +45,6 @@ Finish the basic editing experience before introducing more sophisticated graph 
 
 - [ ] Automatic graph layout
 - [ ] Layout direction and spacing options
-- [ ] Compact node display
-- [ ] Node summaries on hover
 - [ ] Configurable node appearance
 - [ ] Edge appearance and labeling options
 - [ ] Multiple node selection
