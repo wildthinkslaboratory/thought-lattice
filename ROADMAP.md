@@ -11,8 +11,8 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Grouped undo and redo
 - [x] CodeMirror undo integration
 - [x] Keyboard shortcuts
-- [ ] Resizable graph and document panels
-- [ ] Project metadata editing
+- [x] Resizable graph and document panels
+- [x] Project metadata editing
 - [ ] Close project
 - [ ] Autosaving?
 - [ ] Build some maps

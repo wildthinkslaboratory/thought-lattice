@@ -22,6 +22,9 @@ import {
 import { getNewNodePosition } from "./layout/placement";
 import { useProject } from "./hooks/useProject";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import SplitPane from "./components/layout/SplitPane";
+import type { ProjectMetadata } from "./models/Project";
+import ProjectPropertiesDialog from "./components/dialogs/ProjectPropertiesDialog";
 
 import "./App.css";
 
@@ -45,6 +48,7 @@ export default function App() {
   } = useProject();
 
   const [selection, setSelection] = useState<Selection>(null);
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
 
   // Project lifecycle operations.
 
@@ -58,6 +62,38 @@ export default function App() {
     if (await openProject()) {
       setSelection(null);
     }
+  }
+
+  function handleOpenProjectProperties(): void {
+    if (!project || isBusy) {
+      return;
+    }
+
+    endGroup();
+    setPropertiesOpen(true);
+  }
+
+  function handleUpdateProjectMetadata(
+    changes: Pick<ProjectMetadata, "name" | "description">,
+  ): void {
+    endGroup();
+
+    updateProject((previous) => {
+      if (
+        changes.name === previous.metadata.name &&
+        changes.description === previous.metadata.description
+      ) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        metadata: {
+          ...previous.metadata,
+          ...changes,
+        },
+      };
+    });
   }
 
   function handleUndo(): void {
@@ -302,6 +338,7 @@ export default function App() {
   }
 
   useKeyboardShortcuts({
+    disabled: propertiesOpen,
     isBusy,
     hasProject: project !== null,
     isDirty,
@@ -334,43 +371,47 @@ export default function App() {
         canRedo={canRedo}
         onUndo={handleUndo}
         onRedo={handleRedo}
+        onProjectProperties={handleOpenProjectProperties}
       />
 
       {project ? (
-        <main className="workspace" inert={isBusy}>
-          <GraphPanel
-            graph={project.graph}
-            positions={project.positions}
-            selection={selection}
-            onSelect={handleSelect}
-            onCreateNode={handleCreateNode}
-            onCreateEdge={handleCreateEdge}
-            onMoveNode={handleMoveNode}
-            onDeleteSelection={handleDeleteSelection}
-            onBeginUndoGroup={beginGroup}
-            onEndUndoGroup={endGroup}
-          />
-
-          <div className="panel-divider" />
-
-          {selectedEdge && sourceNode && targetNode ? (
-            <EdgePanel
-              edge={selectedEdge}
-              sourceNode={sourceNode}
-              targetNode={targetNode}
-              onUpdateEdge={handleUpdateEdge}
+        <SplitPane
+          inert={isBusy}
+          initialRatio={0.6}
+          left={
+            <GraphPanel
+              graph={project.graph}
+              positions={project.positions}
+              selection={selection}
+              onSelect={handleSelect}
+              onCreateNode={handleCreateNode}
+              onCreateEdge={handleCreateEdge}
+              onMoveNode={handleMoveNode}
+              onDeleteSelection={handleDeleteSelection}
               onBeginUndoGroup={beginGroup}
               onEndUndoGroup={endGroup}
             />
-          ) : (
-            <DocumentPanel
-              node={selectedNode}
-              onUpdateNode={handleUpdateNode}
-              onBeginUndoGroup={beginGroup}
-              onEndUndoGroup={endGroup}
-            />
-          )}
-        </main>
+          }
+          right={
+            selectedEdge && sourceNode && targetNode ? (
+              <EdgePanel
+                edge={selectedEdge}
+                sourceNode={sourceNode}
+                targetNode={targetNode}
+                onUpdateEdge={handleUpdateEdge}
+                onBeginUndoGroup={beginGroup}
+                onEndUndoGroup={endGroup}
+              />
+            ) : (
+              <DocumentPanel
+                node={selectedNode}
+                onUpdateNode={handleUpdateNode}
+                onBeginUndoGroup={beginGroup}
+                onEndUndoGroup={endGroup}
+              />
+            )
+          }
+        />
       ) : (
         <main className="welcome-screen">
           <h1>Thought Lattice</h1>
@@ -395,6 +436,13 @@ export default function App() {
 
           <button onClick={clearError}>Dismiss</button>
         </div>
+      )}
+      {propertiesOpen && project && (
+        <ProjectPropertiesDialog
+          metadata={project.metadata}
+          onApply={handleUpdateProjectMetadata}
+          onClose={() => setPropertiesOpen(false)}
+        />
       )}
     </div>
   );

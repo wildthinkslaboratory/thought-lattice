@@ -1,0 +1,28 @@
+.container {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.divider {
+  position: relative;
+  background-color: var(--border-color);
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 10;
+}
+
+.divider:hover,
+.resizing .divider {
+  background-color: var(--accent-color);
+}
+
+.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.resizing > :not(.divider) {
+  pointer-events: none;
+}

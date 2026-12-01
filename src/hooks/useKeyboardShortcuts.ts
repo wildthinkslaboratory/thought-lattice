@@ -9,6 +9,7 @@ interface KeyboardShortcutOptions {
   hasSelection: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  disabled?: boolean;
 
   onNewProject: () => void;
   onOpenProject: () => void;
@@ -23,6 +24,10 @@ interface KeyboardShortcutOptions {
 export function useKeyboardShortcuts(options: KeyboardShortcutOptions): void {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
+      if (options.disabled || event.defaultPrevented || event.isComposing) {
+        return;
+      }
+
       if (event.defaultPrevented || event.isComposing) {
         return;
       }

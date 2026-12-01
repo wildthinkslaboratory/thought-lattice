@@ -13,6 +13,7 @@ interface MainToolbarProps {
   onSaveProject: () => void;
   onUndo: () => void;
   onRedo: () => void;
+  onProjectProperties: () => void;
 }
 
 export default function MainToolbar({
@@ -26,6 +27,7 @@ export default function MainToolbar({
   onSaveProject,
   onUndo,
   onRedo,
+  onProjectProperties,
 }: MainToolbarProps) {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const [editMenuOpen, setEditMenuOpen] = useState(false);
@@ -101,6 +103,16 @@ export default function MainToolbar({
                 <span className={styles.shortcut}>
                   {shortcutLabel(shortcuts.saveProject)}
                 </span>
+              </button>
+
+              <hr />
+
+              <button
+                type="button"
+                disabled={!projectName || isBusy}
+                onClick={() => execute(onProjectProperties)}
+              >
+                Project Properties…
               </button>
             </div>
           )}
