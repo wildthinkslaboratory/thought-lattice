@@ -1,5 +1,5 @@
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Edge, EdgeId } from "../../models/Edge";
 import type { Node } from "../../models/Node";
@@ -103,6 +103,12 @@ export default function EdgePanel({
                   a: ({ node, ...props }) => (
                     <a {...props} target="_blank" rel="noopener noreferrer" />
                   ),
+                }}
+                urlTransform={(url) => {
+                  if (/^(music|itmss):\/\//i.test(url)) {
+                    return url;
+                  }
+                  return defaultUrlTransform(url);
                 }}
               >
                 {edge.annotation}

@@ -4,6 +4,10 @@ import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
 
 import type { Connection } from "@xyflow/react";
 
+// import corkImage from "../../assets/cork-small.jpg";
+
+// console.log(corkImage);
+
 import "@xyflow/react/dist/style.css";
 
 import type { Graph } from "../../models/Graph";
@@ -96,8 +100,10 @@ export default function GraphPanel({
           </button>
         </div>
       </header>
-
-      <div className={styles.canvas}>
+      <div
+        className={styles.canvas}
+        // style={{ backgroundImage: `url("${corkImage}")` }}
+      >
         <ReactFlow
           nodes={displayNodes}
           edges={displayEdges}
@@ -122,7 +128,7 @@ export default function GraphPanel({
           multiSelectionKeyCode={null}
           selectionKeyCode={null}
         >
-          <Background />
+          {/* <Background /> */}
           <Controls />
           <MiniMap />
         </ReactFlow>

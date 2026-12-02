@@ -1,5 +1,4 @@
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Node, NodeId } from "../../models/Node";
 import MarkdownEditor from "./MarkdownEditor";
@@ -7,6 +6,7 @@ import styles from "./DocumentPanel.module.css";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 
 type DocumentMode = "preview" | "edit";
 
@@ -74,6 +74,12 @@ export default function DocumentPanel({
                 a: ({ node, ...props }) => (
                   <a {...props} target="_blank" rel="noopener noreferrer" />
                 ),
+              }}
+              urlTransform={(url) => {
+                if (/^(music|itmss):\/\//i.test(url)) {
+                  return url;
+                }
+                return defaultUrlTransform(url);
               }}
             >
               {node.content}

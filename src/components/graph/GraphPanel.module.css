@@ -32,8 +32,9 @@
   --handle-color: #657487;
 
   /* Edges */
-  --edge-color: #64748b;
-  --edge-width: 1px;
+  --edge-color: #837eaf;
+  /* --edge-color: #e01212; */
+  --edge-width: 2px;
   --edge-selected-color: var(--accent-color);
   --edge-selected-width: 3px;
 
@@ -61,7 +62,11 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
+
+  /* background-size: 400px auto;
   background-color: var(--graph-background);
+  background-position: center; */
+
   overflow: hidden;
 }
 
@@ -88,6 +93,7 @@
 .canvas :global(.react-flow__edge-path) {
   stroke: var(--edge-color);
   stroke-width: var(--edge-width);
+  filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 20%));
 }
 
 .canvas :global(.react-flow__edge.selected .react-flow__edge-path) {
