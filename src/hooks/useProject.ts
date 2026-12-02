@@ -135,6 +135,17 @@ export function useProject() {
     }
   }
 
+  function closeProject(): boolean {
+    if (!state || operationInProgress.current || !canAbandonProject()) {
+      return false;
+    }
+
+    setState(null);
+    setError(null);
+
+    return true;
+  }
+
   async function save(): Promise<boolean> {
     if (!state || !beginOperation()) {
       return false;
@@ -208,6 +219,7 @@ export function useProject() {
     error,
     newProject,
     openProject,
+    closeProject,
     save,
     updateProject,
     beginGroup,

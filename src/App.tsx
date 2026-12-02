@@ -36,6 +36,7 @@ export default function App() {
     error,
     newProject,
     openProject,
+    closeProject,
     save,
     updateProject,
     beginGroup,
@@ -61,6 +62,13 @@ export default function App() {
   async function handleOpenProject() {
     if (await openProject()) {
       setSelection(null);
+    }
+  }
+
+  function handleCloseProject(): void {
+    if (closeProject()) {
+      setSelection(null);
+      setPropertiesOpen(false);
     }
   }
 
@@ -366,6 +374,7 @@ export default function App() {
         isBusy={isBusy}
         onNewProject={handleNewProject}
         onOpenProject={handleOpenProject}
+        onCloseProject={handleCloseProject}
         onSaveProject={save}
         canUndo={canUndo}
         canRedo={canRedo}

@@ -7,6 +7,7 @@ import MarkdownEditor from "./MarkdownEditor";
 import styles from "./DocumentPanel.module.css";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
 
 type DocumentMode = "preview" | "edit";
@@ -97,7 +98,7 @@ export default function EdgePanel({
           <article key={edge.id} className={styles.content}>
             <div className={styles.markdown}>
               <ReactMarkdown
-                rehypePlugins={[rehypeKatex]}
+                rehypePlugins={[rehypeRaw, rehypeKatex]}
                 remarkPlugins={[remarkGfm, remarkMath]}
                 components={{
                   a: ({ node, ...props }) => (

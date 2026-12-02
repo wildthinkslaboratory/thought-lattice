@@ -10,6 +10,7 @@ interface MainToolbarProps {
   canRedo: boolean;
   onNewProject: () => void;
   onOpenProject: () => void;
+  onCloseProject: () => void;
   onSaveProject: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -24,6 +25,7 @@ export default function MainToolbar({
   canRedo,
   onNewProject,
   onOpenProject,
+  onCloseProject,
   onSaveProject,
   onUndo,
   onRedo,
@@ -96,13 +98,21 @@ export default function MainToolbar({
 
               <button
                 type="button"
-                disabled={!projectName || !isDirty}
+                disabled={!projectName || (!isBusy && !isDirty)}
                 onClick={() => execute(onSaveProject)}
               >
                 <span>Save Project</span>
                 <span className={styles.shortcut}>
                   {shortcutLabel(shortcuts.saveProject)}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={projectName === null || isBusy}
+                onClick={() => execute(onCloseProject)}
+              >
+                <span>Close Project</span>
               </button>
 
               <hr />

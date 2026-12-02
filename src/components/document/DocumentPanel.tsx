@@ -7,6 +7,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import rehypeRaw from "rehype-raw";
 
 type DocumentMode = "preview" | "edit";
 
@@ -68,8 +69,8 @@ export default function DocumentPanel({
 
           <div className={styles.markdown}>
             <ReactMarkdown
-              rehypePlugins={[rehypeKatex]}
               remarkPlugins={[remarkGfm, remarkMath]}
+              rehypePlugins={[rehypeRaw, rehypeKatex]}
               components={{
                 a: ({ node, ...props }) => (
                   <a {...props} target="_blank" rel="noopener noreferrer" />
