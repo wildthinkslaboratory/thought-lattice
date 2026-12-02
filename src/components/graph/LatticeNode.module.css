@@ -1,8 +1,4 @@
 .node {
-  width: var(--node-width);
-  min-height: var(--node-min-height);
-  padding: 12px 14px;
-
   background-color: var(--node-background);
   color: var(--node-title-color);
 
@@ -11,6 +7,27 @@
 
   box-shadow: var(--node-shadow);
   cursor: grab;
+}
+
+.expanded {
+  width: var(--node-width);
+  min-height: var(--node-min-height);
+  padding: 12px 14px;
+}
+
+.compact {
+  width: max-content;
+  max-width: var(--node-width);
+  min-height: 0;
+  padding: 8px 12px;
+}
+
+.structural {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .node:hover {

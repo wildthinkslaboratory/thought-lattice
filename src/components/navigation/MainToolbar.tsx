@@ -1,6 +1,10 @@
 import styles from "./MainToolbar.module.css";
 import { shortcuts, shortcutLabel } from "../../commands/shortcuts";
 import { useState, useRef, useEffect } from "react";
+import type {
+  GraphViewSettings,
+  NodeDetailLevel,
+} from "../../models/GraphViewSettings";
 
 interface MainToolbarProps {
   projectName: string | null;
@@ -15,7 +19,18 @@ interface MainToolbarProps {
   onUndo: () => void;
   onRedo: () => void;
   onProjectProperties: () => void;
+  viewSettings: GraphViewSettings;
+  onNodeDetailLevelChange: (level: NodeDetailLevel) => void;
 }
+
+const nodeDetailOptions: {
+  value: NodeDetailLevel;
+  label: string;
+}[] = [
+  { value: "expanded", label: "Expanded" },
+  { value: "compact", label: "Compact" },
+  { value: "structural", label: "Structural" },
+];
 
 export default function MainToolbar({
   projectName,
@@ -30,9 +45,12 @@ export default function MainToolbar({
   onUndo,
   onRedo,
   onProjectProperties,
+  viewSettings,
+  onNodeDetailLevelChange,
 }: MainToolbarProps) {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const [editMenuOpen, setEditMenuOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -44,6 +62,7 @@ export default function MainToolbar({
       ) {
         setFileMenuOpen(false);
         setEditMenuOpen(false);
+        setViewMenuOpen(false);
       }
     }
 
@@ -57,6 +76,7 @@ export default function MainToolbar({
   function execute(action: () => void): void {
     setFileMenuOpen(false);
     setEditMenuOpen(false);
+    setViewMenuOpen(false);
 
     action();
   }
@@ -72,6 +92,7 @@ export default function MainToolbar({
             disabled={isBusy}
             onClick={() => {
               setEditMenuOpen(false);
+              setViewMenuOpen(false);
               setFileMenuOpen((open) => !open);
             }}
           >
@@ -134,6 +155,7 @@ export default function MainToolbar({
             disabled={isBusy}
             onClick={() => {
               setFileMenuOpen(false);
+              setViewMenuOpen(false);
               setEditMenuOpen((open) => !open);
             }}
           >
@@ -166,7 +188,42 @@ export default function MainToolbar({
             </div>
           )}
         </div>
-        <button type="button">View</button>
+        <div className={styles.menuContainer}>
+          <button
+            type="button"
+            className={styles.menuButton}
+            disabled={isBusy}
+            onClick={() => {
+              setFileMenuOpen(false);
+              setEditMenuOpen(false);
+              setViewMenuOpen((open) => !open);
+            }}
+          >
+            View
+          </button>
+
+          {viewMenuOpen && (
+            <div className={styles.dropdown}>
+              <div className={styles.menuSectionHeading}>Node Detail Level</div>
+
+              {nodeDetailOptions.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={viewSettings.nodeDetailLevel === value}
+                  onClick={() => execute(() => onNodeDetailLevelChange(value))}
+                >
+                  <span>{label}</span>
+
+                  <span className={styles.menuIndicator}>
+                    {viewSettings.nodeDetailLevel === value ? "✓" : ""}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </nav>
 
       <span className={styles.projectName}>

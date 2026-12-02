@@ -25,6 +25,12 @@ import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import SplitPane from "./components/layout/SplitPane";
 import type { ProjectMetadata } from "./models/Project";
 import ProjectPropertiesDialog from "./components/dialogs/ProjectPropertiesDialog";
+import type {
+  GraphViewSettings,
+  NodeDetailLevel,
+} from "./models/GraphViewSettings";
+
+import { defaultGraphViewSettings } from "./models/GraphViewSettings";
 
 import "./App.css";
 
@@ -50,7 +56,9 @@ export default function App() {
 
   const [selection, setSelection] = useState<Selection>(null);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
-
+  const [viewSettings, setViewSettings] = useState<GraphViewSettings>(
+    defaultGraphViewSettings,
+  );
   // Project lifecycle operations.
 
   async function handleNewProject() {
@@ -345,6 +353,13 @@ export default function App() {
     setSelection(null);
   }
 
+  function handleNodeDetailLevelChange(level: NodeDetailLevel): void {
+    setViewSettings((previous) => ({
+      ...previous,
+      nodeDetailLevel: level,
+    }));
+  }
+
   useKeyboardShortcuts({
     disabled: propertiesOpen,
     isBusy,
@@ -381,6 +396,8 @@ export default function App() {
         onUndo={handleUndo}
         onRedo={handleRedo}
         onProjectProperties={handleOpenProjectProperties}
+        viewSettings={viewSettings}
+        onNodeDetailLevelChange={handleNodeDetailLevelChange}
       />
 
       {project ? (
@@ -392,6 +409,7 @@ export default function App() {
               graph={project.graph}
               positions={project.positions}
               selection={selection}
+              viewSettings={viewSettings}
               onSelect={handleSelect}
               onCreateNode={handleCreateNode}
               onCreateEdge={handleCreateEdge}

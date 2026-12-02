@@ -11,6 +11,7 @@ export default function LatticeNode({
 }: NodeProps<GraphFlowNode>) {
   const className = [
     styles.node,
+    styles[data.detailLevel],
     selected ? styles.selected : "",
     data.archived ? styles.archived : "",
   ]
@@ -18,12 +19,16 @@ export default function LatticeNode({
     .join(" ");
 
   return (
-    <div className={className}>
+    <div className={className} aria-label={data.label || "Untitled"}>
       <Handle type="target" position={HandlePosition.Top} />
 
-      <div className={styles.title}>{data.label || "Untitled"}</div>
+      {data.detailLevel !== "structural" && (
+        <div className={styles.title}>{data.label || "Untitled"}</div>
+      )}
 
-      {data.summary && <div className={styles.summary}>{data.summary}</div>}
+      {data.detailLevel === "expanded" && data.summary && (
+        <div className={styles.summary}>{data.summary}</div>
+      )}
 
       <Handle type="source" position={HandlePosition.Bottom} />
     </div>

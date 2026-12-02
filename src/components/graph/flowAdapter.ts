@@ -1,16 +1,18 @@
 import { MarkerType } from "@xyflow/react";
-
 import type { Position } from "../../models/Position";
-
 import type { Node as FlowNode, Edge as FlowEdge } from "@xyflow/react";
-
 import type { Graph } from "../../models/Graph";
 import type { NodeId } from "../../models/Node";
+import type {
+  GraphViewSettings,
+  NodeDetailLevel,
+} from "../../models/GraphViewSettings";
 
 export type FlowNodeData = {
   label: string;
   summary: string;
   archived: boolean;
+  detailLevel: NodeDetailLevel;
 };
 
 export type GraphFlowNode = FlowNode<FlowNodeData>;
@@ -34,6 +36,7 @@ export interface FlowGraph {
 export function toFlowGraph(
   graph: Graph,
   positions: ReadonlyMap<NodeId, Position>,
+  viewSettings: GraphViewSettings,
 ): FlowGraph {
   const nodes: GraphFlowNode[] = Array.from(graph.nodes.values(), (node) => ({
     id: node.id,
@@ -43,6 +46,7 @@ export function toFlowGraph(
       label: node.title,
       summary: node.summary,
       archived: node.archived,
+      detailLevel: viewSettings.nodeDetailLevel,
     },
   }));
 

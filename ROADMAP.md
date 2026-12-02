@@ -13,15 +13,16 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Keyboard shortcuts
 - [x] Resizable graph and document panels
 - [x] Project metadata editing
-- [ ] improve graph appearance
+- [ ] improve graph appearance (themes?)
 - [ ] Compact node display
+- [ ] Better graph properties for loops
 - [ ] Node summaries on hover
-- [ ] Close project
+- [x] Close project
 - [ ] Autosaving?
 - [ ] Build some maps
 - [ ] Make a thought-lattice webpage
 - [ ] Make a thought-lattice logo (Andre?)
-- [ ] Update README.md so people can setup and use the app
+- [x] Update README.md so people can setup and use the app
 
 ## Phase 2 — Graph organization and visibility
 
@@ -131,3 +132,72 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [ ] Three-way merging
 - [ ] Project backups and recovery
 - [ ] Storage schema migration
+
+## Graph Visualization
+
+### Phase 1 — Information Density
+
+- [ ] Implement the View dropdown menu.
+- [ ] Introduce a GraphViewSettings data structure independent of project history.
+- [ ] Implement three node display modes:
+  - [ ] Expanded: title and summary.
+  - [ ] Compact: title only.
+  - [ ] Structural: small graphical representation without persistent text.
+- [ ] Display node summaries on hover.
+- [ ] Add a toggle for edge labels.
+- [ ] Allow individual nodes to be expanded while in compact mode.
+- [ ] Ensure node resizing updates edge attachment points correctly.
+- [ ] Preserve node positions, selection, and viewport when switching views.
+
+### Phase 2 — Visual Organization
+
+- [ ] Allow users to assign colors to nodes.
+- [ ] Allow users to assign colors to edges.
+- [ ] Highlight edges connected to the selected node.
+- [ ] Improve edge visibility with shadows, contrast, and line styling.
+- [ ] Implement archived node functionality.
+- [ ] Add a toggle to show or hide archived nodes.
+- [ ] Add a toggle to hide isolated nodes.
+- [ ] Allow unfocused node and edge labels to be visually subdued.
+
+### Phase 3 — Graph Exploration and Focus
+
+- [ ] Highlight the immediate neighbors of a selected node.
+- [ ] Highlight all upstream nodes and edges (ancestors).
+- [ ] Highlight all downstream nodes and edges (descendants).
+- [ ] Highlight both upstream and downstream relationships.
+- [ ] Implement neighborhood views with configurable graph distance.
+- [ ] Allow unrelated nodes and edges to be faded or hidden.
+- [ ] Allow users to select two nodes and highlight all directed paths between them.
+- [ ] Provide a simple way to exit focus mode and restore the full graph.
+
+### Phase 4 — Search and Filtering
+
+- [ ] Search node titles.
+- [ ] Search summaries and document content.
+- [ ] Search edge labels and annotations.
+- [ ] Highlight search results within the graph.
+- [ ] Navigate between search results.
+- [ ] Filter by node color.
+- [ ] Combine search, filtering, and focus modes.
+- [ ] Optionally include archived nodes in searches.
+
+### Phase 5 — Layout and Navigation
+
+- [ ] Implement automatic hierarchical layout.
+- [ ] Implement automatic force-directed layout.
+- [ ] Implement automatic layout of a selected subgraph.
+- [ ] Fit the viewport to a selected subgraph.
+- [ ] Implement semantic zoom.
+- [ ] Allow users to save and restore alternative graph layouts.
+
+### Phase 6 — Subgraph Abstraction
+
+- [ ] Allow multiple nodes to be selected.
+- [ ] Create named groups of nodes.
+- [ ] Visually distinguish groups.
+- [ ] Collapse a group into a single representative node.
+- [ ] Represent connections between collapsed groups and external nodes.
+- [ ] Expand collapsed groups.
+- [ ] Allow nested groups.
+- [ ] Allow a group to have its own title, summary, and document content.

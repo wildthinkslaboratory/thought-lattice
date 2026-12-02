@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-
-import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
-
+import { ReactFlow, Controls, MiniMap } from "@xyflow/react";
 import type { Connection } from "@xyflow/react";
 
 // import corkImage from "../../assets/cork-small.jpg";
@@ -9,16 +7,14 @@ import type { Connection } from "@xyflow/react";
 // console.log(corkImage);
 
 import "@xyflow/react/dist/style.css";
-
 import type { Graph } from "../../models/Graph";
 import type { NodeId } from "../../models/Node";
 import type { Position } from "../../models/Position";
-
 import { toFlowGraph } from "./flowAdapter";
 import LatticeNode from "./LatticeNode";
-
 import styles from "./GraphPanel.module.css";
 import type { Selection } from "../../models/Selection";
+import type { GraphViewSettings } from "../../models/GraphViewSettings";
 
 const nodeTypes = {
   lattice: LatticeNode,
@@ -28,6 +24,7 @@ interface GraphPanelProps {
   graph: Graph;
   positions: ReadonlyMap<NodeId, Position>;
   selection: Selection;
+  viewSettings: GraphViewSettings;
   onSelect: (selection: Selection) => void;
   onCreateNode: () => void;
   onCreateEdge: (source: NodeId, target: NodeId) => void;
@@ -41,6 +38,7 @@ export default function GraphPanel({
   graph,
   positions,
   selection,
+  viewSettings,
   onSelect,
   onCreateNode,
   onCreateEdge,
@@ -50,8 +48,8 @@ export default function GraphPanel({
   onEndUndoGroup,
 }: GraphPanelProps) {
   const { nodes, edges } = useMemo(
-    () => toFlowGraph(graph, positions),
-    [graph, positions],
+    () => toFlowGraph(graph, positions, viewSettings),
+    [graph, positions, viewSettings],
   );
 
   const displayNodes = useMemo(
