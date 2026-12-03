@@ -14,7 +14,7 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Resizable graph and document panels
 - [x] Project metadata editing
 - [ ] improve graph appearance (themes?)
-- [ ] Compact node display
+- [x] Compact node display
 - [ ] Better graph properties for loops
 - [ ] Node summaries on hover
 - [x] Close project
@@ -137,12 +137,12 @@ Finish the basic editing experience before introducing more sophisticated graph 
 
 ### Phase 1 — Information Density
 
-- [ ] Implement the View dropdown menu.
-- [ ] Introduce a GraphViewSettings data structure independent of project history.
-- [ ] Implement three node display modes:
-  - [ ] Expanded: title and summary.
-  - [ ] Compact: title only.
-  - [ ] Structural: small graphical representation without persistent text.
+- [x] Implement the View dropdown menu.
+- [x] Introduce a GraphViewSettings data structure independent of project history.
+- [x] Implement three node display modes:
+  - [x] Expanded: title and summary.
+  - [x] Compact: title only.
+  - [x] Structural: small graphical representation without persistent text.
 - [ ] Display node summaries on hover.
 - [ ] Add a toggle for edge labels.
 - [ ] Allow individual nodes to be expanded while in compact mode.

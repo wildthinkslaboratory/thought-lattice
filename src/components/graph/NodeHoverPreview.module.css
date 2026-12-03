@@ -1,0 +1,38 @@
+.preview {
+  position: absolute;
+  z-index: 100;
+
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 300px;
+  padding: 12px 14px;
+
+  background-color: var(--node-background);
+  color: var(--node-title-color);
+
+  border: 1px solid var(--node-border-color);
+  border-radius: var(--node-border-radius);
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: var(--node-title-size);
+  font-weight: var(--node-title-weight);
+  color: var(--node-title-color);
+}
+
+.summary {
+  font-size: var(--node-summary-size);
+  line-height: 1.5;
+  color: var(--node-summary-color);
+}
+
+.title + .summary {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--node-summary-divider-color);
+}

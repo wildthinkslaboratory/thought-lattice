@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 import { ReactFlow, Controls, MiniMap } from "@xyflow/react";
 import type { Connection } from "@xyflow/react";
 
@@ -15,10 +15,22 @@ import LatticeNode from "./LatticeNode";
 import styles from "./GraphPanel.module.css";
 import type { Selection } from "../../models/Selection";
 import type { GraphViewSettings } from "../../models/GraphViewSettings";
+import type { MouseEvent as ReactMouseEvent } from "react";
+import type { GraphFlowNode } from "./flowAdapter";
+import NodeHoverPreview from "./NodeHoverPreview";
 
 const nodeTypes = {
   lattice: LatticeNode,
 };
+
+interface HoverPreviewState {
+  nodeId: NodeId;
+  x: number;
+  y: number;
+}
+
+const HOVER_DELAY = 400;
+const PREVIEW_OFFSET = 12;
 
 interface GraphPanelProps {
   graph: Graph;
@@ -51,6 +63,11 @@ export default function GraphPanel({
     () => toFlowGraph(graph, positions, viewSettings),
     [graph, positions, viewSettings],
   );
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [hoverPreview, setHoverPreview] = useState<HoverPreviewState | null>(
+    null,
+  );
 
   const displayNodes = useMemo(
     () =>
@@ -78,6 +95,65 @@ export default function GraphPanel({
     }
   }
 
+  function clearHoverPreview(): void {
+    if (hoverTimer.current !== null) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+
+    setHoverPreview(null);
+  }
+
+  function handleNodeMouseEnter(
+    event: ReactMouseEvent,
+    node: GraphFlowNode,
+  ): void {
+    clearHoverPreview();
+
+    if (viewSettings.nodeDetailLevel === "expanded") {
+      return;
+    }
+
+    if (viewSettings.nodeDetailLevel === "compact" && !node.data.summary) {
+      return;
+    }
+
+    const canvas = canvasRef.current;
+
+    if (!canvas) {
+      return;
+    }
+
+    const canvasRect = canvas.getBoundingClientRect();
+    const nodeRect = event.currentTarget.getBoundingClientRect();
+
+    const x = nodeRect.right - canvasRect.left + PREVIEW_OFFSET;
+
+    const y = nodeRect.top - canvasRect.top;
+
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+
+      setHoverPreview({
+        nodeId: node.id,
+        x,
+        y,
+      });
+    }, HOVER_DELAY);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimer.current !== null) {
+        clearTimeout(hoverTimer.current);
+      }
+    };
+  }, []);
+
+  const hoveredNode = hoverPreview
+    ? graph.nodes.get(hoverPreview.nodeId)
+    : undefined;
+
   return (
     <section className={styles.panel}>
       <header className={styles.header}>
@@ -99,6 +175,7 @@ export default function GraphPanel({
         </div>
       </header>
       <div
+        ref={canvasRef}
         className={styles.canvas}
         // style={{ backgroundImage: `url("${corkImage}")` }}
       >
@@ -125,11 +202,22 @@ export default function GraphPanel({
           deleteKeyCode={null}
           multiSelectionKeyCode={null}
           selectionKeyCode={null}
+          onNodeMouseEnter={handleNodeMouseEnter}
+          onNodeMouseLeave={clearHoverPreview}
         >
           {/* <Background /> */}
           <Controls />
           <MiniMap />
         </ReactFlow>
+        {hoverPreview && hoveredNode && (
+          <NodeHoverPreview
+            title={hoveredNode.title}
+            summary={hoveredNode.summary}
+            detailLevel={viewSettings.nodeDetailLevel}
+            x={hoverPreview.x}
+            y={hoverPreview.y}
+          />
+        )}
       </div>
     </section>
   );
