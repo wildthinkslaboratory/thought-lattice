@@ -19,6 +19,7 @@ export default function MarkdownEditor({
 }: MarkdownEditorProps) {
   return (
     <CodeMirror
+      height="100%"
       value={value}
       onChange={onChange}
       onFocus={onBeginUndoGroup}

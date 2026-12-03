@@ -25,6 +25,8 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Update README.md so people can setup and use the app
 - [ ] make a tutorial or help document
 - [ ] local image integration
+- [x] nodes added to center of panel
+- [ ] right click to add node
 
 ## Phase 2 — Graph organization and visibility
 
