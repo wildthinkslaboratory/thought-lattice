@@ -18,6 +18,8 @@ import type { GraphViewSettings } from "../../models/GraphViewSettings";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import type { GraphFlowNode } from "./flowAdapter";
 import NodeHoverPreview from "./NodeHoverPreview";
+import type { RefObject } from "react";
+import type { ReactFlowInstance } from "@xyflow/react";
 
 const nodeTypes = {
   lattice: LatticeNode,
@@ -31,6 +33,7 @@ interface HoverPreviewState {
 
 const HOVER_DELAY = 400;
 const PREVIEW_OFFSET = 12;
+const NODE_CASCADE_OFFSET = 30;
 
 interface GraphPanelProps {
   graph: Graph;
@@ -38,7 +41,8 @@ interface GraphPanelProps {
   selection: Selection;
   viewSettings: GraphViewSettings;
   onSelect: (selection: Selection) => void;
-  onCreateNode: () => void;
+  onCreateNode: (position: Position) => void;
+  createNodeActionRef: RefObject<(() => void) | null>;
   onCreateEdge: (source: NodeId, target: NodeId) => void;
   onMoveNode: (nodeId: NodeId, position: Position) => void;
   onDeleteSelection: () => void;
@@ -53,6 +57,7 @@ export default function GraphPanel({
   viewSettings,
   onSelect,
   onCreateNode,
+  createNodeActionRef,
   onCreateEdge,
   onMoveNode,
   onDeleteSelection,
@@ -68,6 +73,8 @@ export default function GraphPanel({
   const [hoverPreview, setHoverPreview] = useState<HoverPreviewState | null>(
     null,
   );
+  const flowInstanceRef = useRef<ReactFlowInstance<GraphFlowNode> | null>(null);
+  const placementCount = useRef(0);
 
   const displayNodes = useMemo(
     () =>
@@ -142,6 +149,50 @@ export default function GraphPanel({
     }, HOVER_DELAY);
   }
 
+  function getNewNodePosition(): Position | null {
+    const canvas = canvasRef.current;
+    const flow = flowInstanceRef.current;
+
+    if (!canvas || !flow) {
+      return null;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+
+    const offset = placementCount.current * NODE_CASCADE_OFFSET;
+
+    const screenPosition = {
+      x: rect.left + rect.width / 2 + offset,
+      y: rect.top + rect.height / 2 + offset,
+    };
+
+    return flow.screenToFlowPosition(screenPosition);
+  }
+
+  function handleAddNode(): void {
+    const position = getNewNodePosition();
+
+    if (!position) {
+      return;
+    }
+
+    onCreateNode(position);
+
+    placementCount.current += 1;
+  }
+
+  useEffect(() => {
+    createNodeActionRef.current = handleAddNode;
+
+    return () => {
+      createNodeActionRef.current = null;
+    };
+  });
+
+  function resetNodePlacement(): void {
+    placementCount.current = 0;
+  }
+
   useEffect(() => {
     return () => {
       if (hoverTimer.current !== null) {
@@ -160,7 +211,7 @@ export default function GraphPanel({
         <span>Graph</span>
 
         <div className={styles.actions}>
-          <button type="button" onClick={onCreateNode}>
+          <button type="button" onClick={handleAddNode}>
             + Node
           </button>
 
@@ -179,20 +230,29 @@ export default function GraphPanel({
         className={styles.canvas}
         // style={{ backgroundImage: `url("${corkImage}")` }}
       >
-        <ReactFlow
+        <ReactFlow<GraphFlowNode>
           nodes={displayNodes}
           edges={displayEdges}
           nodeTypes={nodeTypes}
-          onNodeClick={(_, node) => onSelect({ type: "node", id: node.id })}
-          onEdgeClick={(_, edge) => onSelect({ type: "edge", id: edge.id })}
-          onPaneClick={() => onSelect(null)}
+          onNodeClick={(_, node) => {
+            onSelect({ type: "node", id: node.id });
+          }}
+          onEdgeClick={(_, edge) => {
+            onSelect({ type: "edge", id: edge.id });
+          }}
+          onPaneClick={() => {
+            onSelect(null);
+          }}
           onConnect={handleConnect}
           isValidConnection={(connection) =>
             connection.source !== connection.target
           }
           nodesDraggable={true}
           onNodeDragStart={() => onBeginUndoGroup()}
-          onNodeDrag={(_, node) => onMoveNode(node.id, node.position)}
+          onNodeDrag={(_, node) => {
+            resetNodePlacement();
+            onMoveNode(node.id, node.position);
+          }}
           onNodeDragStop={(_, node) => {
             onMoveNode(node.id, node.position);
             onEndUndoGroup();
@@ -204,6 +264,10 @@ export default function GraphPanel({
           selectionKeyCode={null}
           onNodeMouseEnter={handleNodeMouseEnter}
           onNodeMouseLeave={clearHoverPreview}
+          onInit={(instance) => {
+            flowInstanceRef.current = instance;
+          }}
+          onMoveStart={resetNodePlacement}
         >
           {/* <Background /> */}
           <Controls />

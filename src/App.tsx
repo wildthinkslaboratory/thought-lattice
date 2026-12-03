@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import MainToolbar from "./components/navigation/MainToolbar";
 import GraphPanel from "./components/graph/GraphPanel";
@@ -19,7 +19,6 @@ import {
   removeEdge,
 } from "./graph/operations";
 
-import { getNewNodePosition } from "./layout/placement";
 import { useProject } from "./hooks/useProject";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import SplitPane from "./components/layout/SplitPane";
@@ -59,8 +58,9 @@ export default function App() {
   const [viewSettings, setViewSettings] = useState<GraphViewSettings>(
     defaultGraphViewSettings,
   );
-  // Project lifecycle operations.
+  const createNodeActionRef = useRef<(() => void) | null>(null);
 
+  // Project lifecycle operations.
   async function handleNewProject() {
     if (await newProject()) {
       setSelection(null);
@@ -222,17 +222,19 @@ export default function App() {
 
   // Node operations.
 
-  function handleCreateNode() {
+  function handleCreateNode(position: Position) {
     if (!project || isBusy) {
       return;
     }
+
+    endGroup();
 
     const node = createNode();
 
     updateProject((previous) => {
       const positions = new Map(previous.positions);
 
-      positions.set(node.id, getNewNodePosition(positions));
+      positions.set(node.id, position);
 
       return {
         ...previous,
@@ -374,7 +376,7 @@ export default function App() {
     onSaveProject: save,
     onUndo: handleUndo,
     onRedo: handleRedo,
-    onCreateNode: handleCreateNode,
+    onCreateNode: () => createNodeActionRef.current?.(),
     onDeleteSelection: handleDeleteSelection,
     onClearSelection: () => handleSelect(null),
   });
@@ -417,6 +419,7 @@ export default function App() {
               onDeleteSelection={handleDeleteSelection}
               onBeginUndoGroup={beginGroup}
               onEndUndoGroup={endGroup}
+              createNodeActionRef={createNodeActionRef}
             />
           }
           right={

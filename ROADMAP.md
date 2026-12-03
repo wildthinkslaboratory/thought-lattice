@@ -23,6 +23,8 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [ ] Make a thought-lattice webpage
 - [ ] Make a thought-lattice logo (Andre?)
 - [x] Update README.md so people can setup and use the app
+- [ ] make a tutorial or help document
+- [ ] local image integration
 
 ## Phase 2 — Graph organization and visibility
 
