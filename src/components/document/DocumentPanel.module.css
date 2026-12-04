@@ -169,6 +169,8 @@
 }
 
 .editorContainer {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   border: 1px solid var(--border-color);
@@ -177,11 +179,18 @@
 }
 
 .editorContainer :global(.cm-editor) {
+  height: 100%;
+  min-height: 0;
   font-size: 13px;
 }
 
 .editorContainer :global(.cm-scroller) {
   overflow: auto;
+}
+
+.editorContainer > div {
+  height: 100%;
+  min-height: 0;
 }
 
 .relationship {
