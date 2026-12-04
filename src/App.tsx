@@ -8,6 +8,7 @@ import DocumentPanel from "./components/document/DocumentPanel";
 import EdgePanel from "./components/document/EdgePanel";
 import SplitPane from "./components/layout/SplitPane";
 import ProjectPropertiesDialog from "./components/dialogs/ProjectPropertiesDialog";
+import type { DocumentMode } from "./components/document/DocumentPanel";
 
 // Application hooks
 import { useProject } from "./hooks/useProject";
@@ -76,6 +77,7 @@ export default function App() {
   const [viewSettings, setViewSettings] = useState<GraphViewSettings>(
     defaultGraphViewSettings,
   );
+  const [documentMode, setDocumentMode] = useState<DocumentMode>("preview");
 
   // ---------------------------------------------------------------------------
   // 3. Persistent refs
@@ -191,6 +193,7 @@ export default function App() {
   function handleSelect(nextSelection: Selection): void {
     endGroup();
     setSelection(nextSelection);
+    setDocumentMode("preview");
   }
 
   // Graph view settings
@@ -227,6 +230,7 @@ export default function App() {
       type: "node",
       id: node.id,
     });
+    setDocumentMode("edit");
   }
 
   function handleUpdateNode(
@@ -491,6 +495,8 @@ export default function App() {
             ) : (
               <DocumentPanel
                 node={selectedNode}
+                mode={documentMode}
+                onModeChange={setDocumentMode}
                 onUpdateNode={handleUpdateNode}
                 onBeginUndoGroup={beginGroup}
                 onEndUndoGroup={endGroup}

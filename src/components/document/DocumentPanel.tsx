@@ -9,7 +9,7 @@ import "katex/dist/katex.min.css";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 
-type DocumentMode = "preview" | "edit";
+export type DocumentMode = "preview" | "edit";
 
 type DocumentChanges = Partial<Pick<Node, "title" | "summary" | "content">>;
 
@@ -18,6 +18,8 @@ interface DocumentPanelProps {
   onUpdateNode: (nodeId: NodeId, changes: DocumentChanges) => void;
   onBeginUndoGroup: () => void;
   onEndUndoGroup: () => void;
+  mode: DocumentMode;
+  onModeChange: (mode: DocumentMode) => void;
 }
 
 export default function DocumentPanel({
@@ -25,9 +27,9 @@ export default function DocumentPanel({
   onUpdateNode,
   onBeginUndoGroup,
   onEndUndoGroup,
+  mode,
+  onModeChange,
 }: DocumentPanelProps) {
-  const [mode, setMode] = useState<DocumentMode>("preview");
-
   return (
     <section className={styles.panel}>
       <header className={styles.header}>
@@ -41,7 +43,7 @@ export default function DocumentPanel({
               className={mode === "preview" ? styles.activeMode : undefined}
               onClick={() => {
                 onEndUndoGroup();
-                setMode("preview");
+                onModeChange("preview");
               }}
             >
               Preview
@@ -51,7 +53,7 @@ export default function DocumentPanel({
               type="button"
               aria-pressed={mode === "edit"}
               className={mode === "edit" ? styles.activeMode : undefined}
-              onClick={() => setMode("edit")}
+              onClick={() => onModeChange("edit")}
             >
               Edit
             </button>
