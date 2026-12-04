@@ -88,6 +88,8 @@ body {
   width: 50%;
   height: auto;
   display: block;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 30%);
 }
 
 .feature-text {
@@ -157,6 +159,7 @@ body {
 .brand-logo {
   width: 200px;
   height: auto;
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 30%));
 }
 
 .brand-name {
