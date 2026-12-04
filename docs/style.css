@@ -8,7 +8,7 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
   color: #222;
-  background-color: #faf9f6;
+  background-color: #ddd;
 }
 
 /* Hero image */
@@ -50,6 +50,27 @@ body {
   max-width: 1400px;
   margin: 0 auto;
   padding: 100px 50px;
+}
+
+.tl-header {
+  background-color: red;
+  display: flex;
+  align-items: center;
+  gap: 70px;
+  margin-bottom: 100px;
+  font-family: Courier;
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+}
+
+.tl-header img {
+  width: 50%;
+  height: auto;
+  display: block;
+}
+
+.tl-header-text {
+  flex: 1;
 }
 
 .feature {
@@ -121,5 +142,40 @@ body {
 
   .feature p {
     font-size: 1.1rem;
+  }
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px 20px;
+  border: 10px;
+}
+
+.brand-logo {
+  width: 200px;
+  height: auto;
+}
+
+.brand-name {
+  font-family: "Courier New", Courier, monospace;
+
+  font-size: clamp(2rem, 6vw, 8rem);
+  font-weight: 600;
+
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .brand-logo {
+    width: 60px;
+  }
+
+  .brand-header {
+    gap: 12px;
+    padding: 24px 12px;
   }
 }
