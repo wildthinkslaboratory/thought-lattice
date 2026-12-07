@@ -13,20 +13,28 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Keyboard shortcuts
 - [x] Resizable graph and document panels
 - [x] Project metadata editing
-- [ ] improve graph appearance (themes?)
-- [x] Compact node display
-- [ ] Better graph properties for loops
-- [ ] Node summaries on hover
-- [x] Close project
-- [ ] Autosaving?
-- [ ] Build some maps
-- [ ] Make a thought-lattice webpage
-- [ ] Make a thought-lattice logo (Andre?)
-- [x] Update README.md so people can setup and use the app
-- [ ] make a tutorial or help document
-- [ ] local image integration
 - [x] nodes added to center of panel
+- [x] Close project
+- [x] Compact node display
+- [x] Build some maps
+- [x] Make a thought-lattice webpage
+- [x] Make a thought-lattice logo (Andre?)
+- [x] Update README.md so people can setup and use the app
+- [x] Node summaries on hover
+- [ ] add a local assets folder to project for images
+- [ ] node view should be saved as part of project
+- [ ] refine edges entry and exit positions to accomodate cycles
+- [ ] select and drag a set of nodes
+- [ ] colored node scheme
 - [ ] right click to add node
+- [ ] grayout or hid subgraphs
+- [ ] be able to reconnect edges to different nodes without losing content
+- [ ] create a process for managing detached nodes
+- [ ] make a tutorial or help document
+- [ ] improve graph appearance (themes?)
+- [ ] a way of dating content (by node?, by parts of content?)
+- [ ] add thought-lattice to my personal page
+- [ ] Autosaving?
 
 ## Phase 2 — Graph organization and visibility
 
