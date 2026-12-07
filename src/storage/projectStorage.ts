@@ -7,6 +7,11 @@ import { getNewNodePosition } from "../layout/placement";
 import { serializeNode, deserializeNode } from "./nodeSerializer";
 import { serializeGraph, deserializeGraph } from "./graphSerializer";
 import { serializeLayout, deserializeLayout } from "./layoutSerializer";
+import { defaultGraphViewSettings } from "../models/GraphViewSettings";
+import {
+  deserializeGraphViewSettings,
+  serializeGraphViewSettings,
+} from "./settingsSerializer";
 
 import {
   serializeProjectMetadata,
@@ -40,6 +45,7 @@ const NODES_DIRECTORY = "nodes";
 const ATTACHMENTS_DIRECTORY = "attachments";
 const APP_DIRECTORY = ".thought-lattice";
 const LAYOUT_FILE = "layout.json";
+const SETTINGS_FILE = "graphViewSettings.json";
 
 function getNodeFilename(nodeId: NodeId): string {
   if (!/^[a-zA-Z0-9_-]+$/.test(nodeId)) {
@@ -76,6 +82,7 @@ export async function createProject(
     metadata: createProjectMetadata(name, description),
     graph: createGraph(),
     positions: new Map<NodeId, Position>(),
+    graphViewSettings: { ...defaultGraphViewSettings },
   };
 
   await writeProject(directory, project);
@@ -153,6 +160,9 @@ async function writeProject(
   const projectText = serializeProjectMetadata(project.metadata);
   const graphText = serializeGraph(project.graph);
   const layoutText = serializeLayout(project.positions);
+  const graphViewSettingsText = serializeGraphViewSettings(
+    project.graphViewSettings,
+  );
   const nodeFiles = new Map<string, string>();
 
   for (const node of project.graph.nodes.values()) {
@@ -176,6 +186,7 @@ async function writeProject(
   // Write graph and layout information.
   await writeTextFile(directory, GRAPH_FILE, graphText);
   await writeTextFile(appDirectory, LAYOUT_FILE, layoutText);
+  await writeTextFile(appDirectory, SETTINGS_FILE, graphViewSettingsText);
 
   // Write project metadata last.
   await writeTextFile(directory, PROJECT_FILE, projectText);
@@ -228,6 +239,7 @@ async function readProject(
   // Load layout information, if available.
 
   let positions = new Map<NodeId, Position>();
+  let graphViewSettings = defaultGraphViewSettings;
 
   if (await directoryExists(directory, APP_DIRECTORY)) {
     const appDirectory = await getSubDirectory(directory, APP_DIRECTORY);
@@ -235,6 +247,12 @@ async function readProject(
     if (await fileExists(appDirectory, LAYOUT_FILE)) {
       positions = deserializeLayout(
         await readTextFile(appDirectory, LAYOUT_FILE),
+      );
+    }
+
+    if (await fileExists(appDirectory, SETTINGS_FILE)) {
+      graphViewSettings = deserializeGraphViewSettings(
+        await readTextFile(appDirectory, SETTINGS_FILE),
       );
     }
   }
@@ -257,6 +275,7 @@ async function readProject(
     metadata,
     graph,
     positions,
+    graphViewSettings,
   };
 }
 
@@ -362,6 +381,9 @@ async function writeProjectChanges(
       ? serializeLayout(project.positions)
       : null;
   const projectText = serializeProjectMetadata(project.metadata);
+  const graphVeiwSettingsText = changes.graphViewSettingsChanged
+    ? serializeGraphViewSettings(project.graphViewSettings)
+    : null;
 
   // Retrieve the nodes directory.
   const nodesDirectory = await getSubDirectory(directory, NODES_DIRECTORY);
@@ -381,6 +403,11 @@ async function writeProjectChanges(
   if (layoutText !== null) {
     const appDirectory = await getSubDirectory(directory, APP_DIRECTORY, true);
     await writeTextFile(appDirectory, LAYOUT_FILE, layoutText);
+  }
+
+  if (graphVeiwSettingsText !== null) {
+    const appDirectory = await getSubDirectory(directory, APP_DIRECTORY, true);
+    await writeTextFile(appDirectory, SETTINGS_FILE, graphVeiwSettingsText);
   }
 
   // Remove explicitly deleted nodes.

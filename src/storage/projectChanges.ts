@@ -105,6 +105,10 @@ export function compareProjects(
     previous.metadata.createdAt !== current.metadata.createdAt ||
     previous.metadata.updatedAt !== current.metadata.updatedAt;
 
+  const graphViewSettingsChanged =
+    previous.graphViewSettings.nodeDetailLevel !==
+    current.graphViewSettings.nodeDetailLevel;
+
   return {
     addedNodes,
     modifiedNodes,
@@ -112,6 +116,7 @@ export function compareProjects(
     graphChanged,
     layoutChanged,
     metadataChanged,
+    graphViewSettingsChanged,
   };
 }
 
@@ -122,6 +127,7 @@ export function hasProjectChanges(changes: ProjectChanges): boolean {
     changes.removedNodes.length > 0 ||
     changes.graphChanged ||
     changes.layoutChanged ||
-    changes.metadataChanged
+    changes.metadataChanged ||
+    changes.graphViewSettingsChanged
   );
 }

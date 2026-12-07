@@ -20,10 +20,7 @@ import type { Edge, EdgeId } from "./models/Edge";
 import type { Position } from "./models/Position";
 import type { Selection } from "./models/Selection";
 import type { ProjectMetadata } from "./models/Project";
-import type {
-  GraphViewSettings,
-  NodeDetailLevel,
-} from "./models/GraphViewSettings";
+import type { NodeDetailLevel } from "./models/GraphViewSettings";
 import { defaultGraphViewSettings } from "./models/GraphViewSettings";
 
 // Model factories and graph operations
@@ -74,9 +71,8 @@ export default function App() {
 
   const [selection, setSelection] = useState<Selection>(null);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
-  const [viewSettings, setViewSettings] = useState<GraphViewSettings>(
-    defaultGraphViewSettings,
-  );
+  const viewSettings = project?.graphViewSettings ?? defaultGraphViewSettings;
+
   const [documentMode, setDocumentMode] = useState<DocumentMode>("preview");
 
   // ---------------------------------------------------------------------------
@@ -198,9 +194,12 @@ export default function App() {
 
   // Graph view settings
   function handleNodeDetailLevelChange(level: NodeDetailLevel): void {
-    setViewSettings((previous) => ({
+    updateProject((previous) => ({
       ...previous,
-      nodeDetailLevel: level,
+      graphViewSettings: {
+        ...previous.graphViewSettings,
+        nodeDetailLevel: level,
+      },
     }));
   }
 

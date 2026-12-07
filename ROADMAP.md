@@ -22,7 +22,7 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Update README.md so people can setup and use the app
 - [x] Node summaries on hover
 - [ ] add a local assets folder to project for images
-- [ ] node view should be saved as part of project
+- [x] node view should be saved as part of project
 - [ ] refine edges entry and exit positions to accomodate cycles
 - [ ] select and drag a set of nodes
 - [ ] colored node scheme

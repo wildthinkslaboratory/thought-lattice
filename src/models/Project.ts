@@ -1,6 +1,7 @@
 import type { Graph } from "./Graph";
 import type { NodeId } from "./Node";
 import type { Position } from "./Position";
+import type { GraphViewSettings } from "./GraphViewSettings";
 
 export type ProjectId = string;
 
@@ -16,4 +17,5 @@ export interface Project {
   readonly metadata: ProjectMetadata;
   readonly graph: Graph;
   readonly positions: ReadonlyMap<NodeId, Position>;
+  readonly graphViewSettings: GraphViewSettings;
 }

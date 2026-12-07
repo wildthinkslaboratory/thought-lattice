@@ -1,4 +1,3 @@
-import { useState } from "react";
 import remarkGfm from "remark-gfm";
 import type { Node, NodeId } from "../../models/Node";
 import MarkdownEditor from "./MarkdownEditor";

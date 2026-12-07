@@ -1,0 +1,33 @@
+import type { GraphViewSettings } from "../models/GraphViewSettings";
+
+import {
+  SCHEMA_VERSION,
+  parseVersionedJson,
+  serializeJson,
+} from "./serializationUtils";
+
+export function serializeGraphViewSettings(
+  graphViewSettings: GraphViewSettings,
+): string {
+  return serializeJson({
+    ...graphViewSettings,
+    schemaVersion: SCHEMA_VERSION,
+  });
+}
+
+export function deserializeGraphViewSettings(text: string): GraphViewSettings {
+  const data = parseVersionedJson(text);
+  const { nodeDetailLevel } = data;
+
+  if (
+    nodeDetailLevel !== "expanded" &&
+    nodeDetailLevel !== "compact" &&
+    nodeDetailLevel !== "structural"
+  ) {
+    throw new Error("Invalid node detail level type");
+  }
+
+  return {
+    nodeDetailLevel,
+  };
+}
