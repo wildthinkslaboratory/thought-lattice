@@ -7,6 +7,7 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import rehypeRaw from "rehype-raw";
+import ProjectImage from "./ProjectImage";
 
 export type DocumentMode = "preview" | "edit";
 
@@ -19,6 +20,7 @@ interface DocumentPanelProps {
   onEndUndoGroup: () => void;
   mode: DocumentMode;
   onModeChange: (mode: DocumentMode) => void;
+  projectDirectory: FileSystemDirectoryHandle | null;
 }
 
 export default function DocumentPanel({
@@ -28,6 +30,7 @@ export default function DocumentPanel({
   onEndUndoGroup,
   mode,
   onModeChange,
+  projectDirectory,
 }: DocumentPanelProps) {
   return (
     <section className={styles.panel}>
@@ -75,6 +78,12 @@ export default function DocumentPanel({
               components={{
                 a: ({ node, ...props }) => (
                   <a {...props} target="_blank" rel="noopener noreferrer" />
+                ),
+                img: ({ node, ...props }) => (
+                  <ProjectImage
+                    {...props}
+                    projectDirectory={projectDirectory}
+                  />
                 ),
               }}
               urlTransform={(url) => {

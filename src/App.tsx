@@ -46,6 +46,7 @@ export default function App() {
 
   const {
     project,
+    directory,
     isDirty,
     isBusy,
     error,
@@ -499,6 +500,7 @@ export default function App() {
                 onUpdateNode={handleUpdateNode}
                 onBeginUndoGroup={beginGroup}
                 onEndUndoGroup={endGroup}
+                projectDirectory={directory}
               />
             )
           }
