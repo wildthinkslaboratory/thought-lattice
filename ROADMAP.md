@@ -21,11 +21,11 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Make a thought-lattice logo (Andre?)
 - [x] Update README.md so people can setup and use the app
 - [x] Node summaries on hover
-- [ ] add a local assets folder to project for images
+- [x] add a local assets folder to project for images
 - [x] node view should be saved as part of project
+- [ ] colored node scheme
 - [ ] refine edges entry and exit positions to accomodate cycles
 - [ ] select and drag a set of nodes
-- [ ] colored node scheme
 - [ ] right click to add node
 - [ ] grayout or hid subgraphs
 - [ ] be able to reconnect edges to different nodes without losing content
@@ -35,6 +35,16 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [ ] a way of dating content (by node?, by parts of content?)
 - [ ] add thought-lattice to my personal page
 - [ ] Autosaving?
+- [ ] add drag and drop an image into markdown
+
+## Node classification
+
+- [ ] Project-level tag definitions with user-defined names and colors.
+- [ ] A collapsible tag panel that also serves as a legend.
+- [ ] One optional tag per node.
+- [ ] Visible, muted and hidden states stored in GraphViewSettings.
+- [ ] Bulk tag assignment for selected nodes.
+- [ ] Automatic filtering of incident edges.
 
 ## Phase 2 — Graph organization and visibility
 

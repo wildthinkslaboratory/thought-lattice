@@ -37,6 +37,7 @@ import { ProjectConflictError } from "./ProjectConflictError";
 import type { ProjectChanges } from "../models/ProjectChanges";
 
 import { compareProjects, hasProjectChanges } from "./projectChanges";
+import { deserializeTags, serializeTags } from "./tagsSerializer";
 
 // project files and directories
 const PROJECT_FILE = "project.json";
@@ -46,6 +47,7 @@ const ATTACHMENTS_DIRECTORY = "attachments";
 const APP_DIRECTORY = ".thought-lattice";
 const LAYOUT_FILE = "layout.json";
 const SETTINGS_FILE = "graphViewSettings.json";
+const TAGS_FILE = "tags.json";
 
 function getNodeFilename(nodeId: NodeId): string {
   if (!/^[a-zA-Z0-9_-]+$/.test(nodeId)) {
@@ -83,6 +85,7 @@ export async function createProject(
     graph: createGraph(),
     positions: new Map<NodeId, Position>(),
     graphViewSettings: { ...defaultGraphViewSettings },
+    tags: [],
   };
 
   await writeProject(directory, project);
@@ -163,6 +166,7 @@ async function writeProject(
   const graphViewSettingsText = serializeGraphViewSettings(
     project.graphViewSettings,
   );
+  const tagsText = serializeTags(project.tags);
   const nodeFiles = new Map<string, string>();
 
   for (const node of project.graph.nodes.values()) {
@@ -187,6 +191,7 @@ async function writeProject(
   await writeTextFile(directory, GRAPH_FILE, graphText);
   await writeTextFile(appDirectory, LAYOUT_FILE, layoutText);
   await writeTextFile(appDirectory, SETTINGS_FILE, graphViewSettingsText);
+  await writeTextFile(directory, TAGS_FILE, tagsText);
 
   // Write project metadata last.
   await writeTextFile(directory, PROJECT_FILE, projectText);
@@ -236,6 +241,9 @@ async function readProject(
     nodes,
   );
 
+  // Load tag information
+  const tags = deserializeTags(await readTextFile(directory, TAGS_FILE));
+
   // Load layout information, if available.
 
   let positions = new Map<NodeId, Position>();
@@ -276,6 +284,7 @@ async function readProject(
     graph,
     positions,
     graphViewSettings,
+    tags,
   };
 }
 
