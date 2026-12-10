@@ -1,6 +1,7 @@
 import type { Project } from "../models/Project";
 import type { Node, NodeId } from "../models/Node";
 import type { Position } from "../models/Position";
+import type { Tag } from "../models/Tag";
 import { createProjectMetadata } from "../models/factories";
 import { createGraph } from "../graph/operations";
 import { getNewNodePosition } from "../layout/placement";
@@ -242,7 +243,10 @@ async function readProject(
   );
 
   // Load tag information
-  const tags = deserializeTags(await readTextFile(directory, TAGS_FILE));
+  let tags: Tag[] = [];
+  if (await fileExists(directory, TAGS_FILE)) {
+    tags = deserializeTags(await readTextFile(directory, TAGS_FILE));
+  }
 
   // Load layout information, if available.
 

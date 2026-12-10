@@ -34,6 +34,10 @@ import {
   removeEdge,
 } from "./graph/operations";
 
+import type { Tag } from "./models/Tag";
+import ManageTagsDialog from "./components/dialogs/ManageTagsDialog";
+import { areTagListsEqual } from "./models/tagOperations";
+
 import "./App.css";
 
 export default function App() {
@@ -75,6 +79,7 @@ export default function App() {
   const viewSettings = project?.graphViewSettings ?? defaultGraphViewSettings;
 
   const [documentMode, setDocumentMode] = useState<DocumentMode>("preview");
+  const [isManageTagsDialogOpen, setIsManageTagsDialogOpen] = useState(false);
 
   // ---------------------------------------------------------------------------
   // 3. Persistent refs
@@ -337,6 +342,29 @@ export default function App() {
     setSelection(null);
   }
 
+  function handleOpenManageTagsDialog() {
+    setIsManageTagsDialogOpen(true);
+  }
+
+  function handleCancelManageTags() {
+    setIsManageTagsDialogOpen(false);
+  }
+
+  function handleApplyTags(tags: Tag[]) {
+    updateProject((project) => {
+      if (areTagListsEqual(project.tags, tags)) {
+        return project;
+      }
+
+      return {
+        ...project,
+        tags,
+      };
+    });
+
+    setIsManageTagsDialogOpen(false);
+  }
+
   // ---------------------------------------------------------------------------
   // 6. Effects and browser event subscriptions
   // ---------------------------------------------------------------------------
@@ -460,6 +488,7 @@ export default function App() {
         onProjectProperties={handleOpenProjectProperties}
         viewSettings={viewSettings}
         onNodeDetailLevelChange={handleNodeDetailLevelChange}
+        onManageTags={handleOpenManageTagsDialog}
       />
 
       {project ? (
@@ -535,6 +564,13 @@ export default function App() {
           metadata={project.metadata}
           onApply={handleUpdateProjectMetadata}
           onClose={() => setPropertiesOpen(false)}
+        />
+      )}
+      {isManageTagsDialogOpen && project && (
+        <ManageTagsDialog
+          tags={project.tags}
+          onApply={handleApplyTags}
+          onCancel={handleCancelManageTags}
         />
       )}
     </div>

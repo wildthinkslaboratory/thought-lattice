@@ -1,0 +1,247 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+
+  width: 560px;
+  max-width: 100%;
+  max-height: 85vh;
+
+  background-color: var(--background-primary);
+  color: var(--text-primary);
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+/* Dialog header */
+
+.header {
+  padding: 16px 20px;
+  background-color: var(--background-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Dialog content */
+
+.content {
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.description {
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Tag list */
+
+.tagList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  margin-bottom: 16px;
+}
+
+.columnHeaders,
+.tagRow {
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.columnHeaders {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.tagRow {
+  min-height: 36px;
+}
+
+/* Color controls */
+
+.colorControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.colorPicker {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+
+  cursor: pointer;
+}
+
+.colorPicker:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.noColor {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.noColor input {
+  margin: 0;
+}
+
+/* Tag name input */
+
+.nameInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  color: var(--text-primary);
+  background-color: var(--background-primary);
+
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.nameInput:focus {
+  outline: 2px solid var(--accent-color, #7099c7);
+  outline-offset: -1px;
+}
+
+.nameInput.invalid {
+  border-color: var(--error-color, #c75c5c);
+}
+
+/* Buttons */
+
+.addButton,
+.removeButton,
+.cancelButton,
+.applyButton {
+  font-family: inherit;
+  font-size: 13px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+
+  color: var(--text-primary);
+  background-color: var(--background-secondary);
+
+  cursor: pointer;
+}
+
+.addButton,
+.cancelButton,
+.applyButton {
+  padding: 8px 14px;
+}
+
+.removeButton {
+  width: 32px;
+  height: 32px;
+
+  font-size: 20px;
+  line-height: 1;
+
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+.removeButton:hover {
+  background-color: rgba(190, 70, 70, 0.12);
+  color: var(--error-color, #c75c5c);
+}
+
+.addButton:hover,
+.cancelButton:hover {
+  filter: brightness(0.95);
+}
+
+.applyButton {
+  background-color: var(--accent-color, #4678a8);
+  color: white;
+  border-color: transparent;
+}
+
+.applyButton:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.applyButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Validation and empty states */
+
+.empty {
+  padding: 24px 0;
+
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.validationMessage {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--error-color, #c75c5c);
+}
+
+/* Dialog footer */
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  padding: 14px 20px;
+
+  background-color: var(--background-secondary);
+  border-top: 1px solid var(--border-color);
+}

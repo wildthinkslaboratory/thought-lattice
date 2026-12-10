@@ -21,6 +21,7 @@ interface MainToolbarProps {
   onProjectProperties: () => void;
   viewSettings: GraphViewSettings;
   onNodeDetailLevelChange: (level: NodeDetailLevel) => void;
+  onManageTags: () => void;
 }
 
 const nodeDetailOptions: {
@@ -47,6 +48,7 @@ export default function MainToolbar({
   onProjectProperties,
   viewSettings,
   onNodeDetailLevelChange,
+  onManageTags,
 }: MainToolbarProps) {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const [editMenuOpen, setEditMenuOpen] = useState(false);
@@ -144,6 +146,14 @@ export default function MainToolbar({
                 onClick={() => execute(onProjectProperties)}
               >
                 Project Properties…
+              </button>
+
+              <button
+                type="button"
+                disabled={!projectName || isBusy}
+                onClick={() => execute(onManageTags)}
+              >
+                Manage Tags…
               </button>
             </div>
           )}
