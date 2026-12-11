@@ -2,6 +2,7 @@ import { Handle, Position as HandlePosition } from "@xyflow/react";
 
 import type { NodeProps } from "@xyflow/react";
 import type { GraphFlowNode } from "./flowAdapter";
+import type { CSSProperties } from "react";
 
 import styles from "./LatticeNode.module.css";
 
@@ -18,8 +19,18 @@ export default function LatticeNode({
     .filter(Boolean)
     .join(" ");
 
+  const tagStyle = data.tagColor
+    ? ({
+        "--node-tag-color": data.tagColor,
+      } as CSSProperties)
+    : undefined;
+
   return (
-    <div className={className} aria-label={data.label || "Untitled"}>
+    <div
+      className={className}
+      style={tagStyle}
+      aria-label={data.label || "Untitled"}
+    >
       <Handle type="target" position={HandlePosition.Top} />
 
       {data.detailLevel !== "structural" && (

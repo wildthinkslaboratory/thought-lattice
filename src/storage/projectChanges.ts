@@ -3,6 +3,7 @@ import type { Node, NodeId } from "../models/Node";
 import type { Edge } from "../models/Edge";
 import type { Position } from "../models/Position";
 import type { ProjectChanges } from "../models/ProjectChanges";
+import type { Tag } from "../models/Tag";
 
 function nodesEqual(a: Node, b: Node): boolean {
   return (
@@ -57,6 +58,21 @@ function mapsEqual<K, V>(
   return true;
 }
 
+export function tagListsEqual(a: Tag[], b: Tag[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((tag, index) => {
+      const other = b[index];
+
+      return (
+        tag.id === other.id &&
+        tag.name === other.name &&
+        tag.color === other.color
+      );
+    })
+  );
+}
+
 export function compareProjects(
   previous: Project,
   current: Project,
@@ -109,6 +125,8 @@ export function compareProjects(
     previous.graphViewSettings.nodeDetailLevel !==
     current.graphViewSettings.nodeDetailLevel;
 
+  const tagsChanged = !tagListsEqual(previous.tags, current.tags);
+
   return {
     addedNodes,
     modifiedNodes,
@@ -117,6 +135,7 @@ export function compareProjects(
     layoutChanged,
     metadataChanged,
     graphViewSettingsChanged,
+    tagsChanged,
   };
 }
 
@@ -128,6 +147,7 @@ export function hasProjectChanges(changes: ProjectChanges): boolean {
     changes.graphChanged ||
     changes.layoutChanged ||
     changes.metadataChanged ||
-    changes.graphViewSettingsChanged
+    changes.graphViewSettingsChanged ||
+    changes.tagsChanged
   );
 }

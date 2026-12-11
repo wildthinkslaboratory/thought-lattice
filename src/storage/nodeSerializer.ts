@@ -10,6 +10,7 @@ export function serializeNode(node: Node): string {
     createdAt: node.createdAt,
     updatedAt: node.updatedAt,
     archived: node.archived,
+    tagId: node.tagId,
   };
 
   const frontmatter = stringify(metadata);
@@ -40,6 +41,7 @@ export function deserializeNode(text: string): Node {
     createdAt: metadata.createdAt,
     updatedAt: metadata.updatedAt,
     archived: metadata.archived,
+    tagId: metadata.tagId ?? null,
     content,
   };
 }
@@ -71,5 +73,9 @@ function validateMetadata(metadata: unknown): asserts metadata is NodeMetadata {
 
   if (data.id === "") {
     throw new Error("Node ID cannot be empty");
+  }
+
+  if (data.tagId && typeof data.tagId !== "string") {
+    throw new Error("Invalid node field: tagId");
   }
 }

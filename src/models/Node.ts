@@ -1,3 +1,5 @@
+import type { TagId } from "./Tag";
+
 export type NodeId = string;
 
 export interface Node {
@@ -8,4 +10,5 @@ export interface Node {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly archived: boolean;
+  readonly tagId: TagId | null;
 }

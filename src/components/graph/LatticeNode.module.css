@@ -1,5 +1,5 @@
 .node {
-  background-color: var(--node-background);
+  background-color: var(--node-tag-color, var(--node-background));
   color: var(--node-title-color);
 
   border: var(--node-border-width) solid var(--node-border-color);
@@ -67,5 +67,5 @@
   width: var(--handle-size);
   height: var(--handle-size);
   background-color: var(--handle-color);
-  border: 1px solid var(--node-background);
+  border: 1px solid var(--node-tag-color, var(--node-background));
 }

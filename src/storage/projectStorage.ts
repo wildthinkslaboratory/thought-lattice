@@ -376,7 +376,6 @@ async function writeProjectChanges(
   // Serialize all changed data before writing anything.
   const nodeFiles = new Map<string, string>();
   const changedNodeIds = [...changes.addedNodes, ...changes.modifiedNodes];
-  console.log("number of changed nodes", changedNodeIds.length);
 
   for (const id of changedNodeIds) {
     const node = project.graph.nodes.get(id);
@@ -397,6 +396,7 @@ async function writeProjectChanges(
   const graphVeiwSettingsText = changes.graphViewSettingsChanged
     ? serializeGraphViewSettings(project.graphViewSettings)
     : null;
+  const tagsText = changes.tagsChanged ? serializeTags(project.tags) : null;
 
   // Retrieve the nodes directory.
   const nodesDirectory = await getSubDirectory(directory, NODES_DIRECTORY);
@@ -421,6 +421,10 @@ async function writeProjectChanges(
   if (graphVeiwSettingsText !== null) {
     const appDirectory = await getSubDirectory(directory, APP_DIRECTORY, true);
     await writeTextFile(appDirectory, SETTINGS_FILE, graphVeiwSettingsText);
+  }
+
+  if (tagsText !== null) {
+    await writeTextFile(directory, TAGS_FILE, tagsText);
   }
 
   // Remove explicitly deleted nodes.

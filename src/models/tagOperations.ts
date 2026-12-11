@@ -66,18 +66,3 @@ export function isValidTagList(data: unknown): data is Tag[] {
 
   return true;
 }
-
-export function areTagListsEqual(a: Tag[], b: Tag[]): boolean {
-  return (
-    a.length === b.length &&
-    a.every((tag, index) => {
-      const other = b[index];
-
-      return (
-        tag.id === other.id &&
-        tag.name === other.name &&
-        tag.color === other.color
-      );
-    })
-  );
-}

@@ -9,4 +9,5 @@ export interface ProjectChanges {
   readonly layoutChanged: boolean;
   readonly metadataChanged: boolean;
   readonly graphViewSettingsChanged: boolean;
+  readonly tagsChanged: boolean;
 }

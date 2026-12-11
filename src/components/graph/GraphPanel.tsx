@@ -20,6 +20,7 @@ import type { GraphFlowNode } from "./flowAdapter";
 import NodeHoverPreview from "./NodeHoverPreview";
 import type { RefObject } from "react";
 import type { ReactFlowInstance } from "@xyflow/react";
+import type { Tag } from "../../models/Tag";
 
 const nodeTypes = {
   lattice: LatticeNode,
@@ -48,6 +49,7 @@ interface GraphPanelProps {
   onDeleteSelection: () => void;
   onBeginUndoGroup: () => void;
   onEndUndoGroup: () => void;
+  tags: Tag[];
 }
 
 export default function GraphPanel({
@@ -63,10 +65,16 @@ export default function GraphPanel({
   onDeleteSelection,
   onBeginUndoGroup,
   onEndUndoGroup,
+  tags,
 }: GraphPanelProps) {
+  const tagsById = useMemo(
+    () => new Map(tags.map((tag) => [tag.id, tag])),
+    [tags],
+  );
+
   const { nodes, edges } = useMemo(
-    () => toFlowGraph(graph, positions, viewSettings),
-    [graph, positions, viewSettings],
+    () => toFlowGraph(graph, positions, viewSettings, tagsById),
+    [graph, positions, viewSettings, tagsById],
   );
   const canvasRef = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

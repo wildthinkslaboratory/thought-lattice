@@ -36,7 +36,7 @@ import {
 
 import type { Tag } from "./models/Tag";
 import ManageTagsDialog from "./components/dialogs/ManageTagsDialog";
-import { areTagListsEqual } from "./models/tagOperations";
+import { tagListsEqual } from "./storage/projectChanges";
 
 import "./App.css";
 
@@ -240,7 +240,7 @@ export default function App() {
 
   function handleUpdateNode(
     nodeId: NodeId,
-    changes: Partial<Pick<Node, "title" | "summary" | "content">>,
+    changes: Partial<Pick<Node, "title" | "summary" | "content" | "tagId">>,
   ) {
     updateProject((previous) => ({
       ...previous,
@@ -343,6 +343,11 @@ export default function App() {
   }
 
   function handleOpenManageTagsDialog() {
+    if (!project || isBusy) {
+      return;
+    }
+
+    endGroup();
     setIsManageTagsDialogOpen(true);
   }
 
@@ -352,13 +357,26 @@ export default function App() {
 
   function handleApplyTags(tags: Tag[]) {
     updateProject((project) => {
-      if (areTagListsEqual(project.tags, tags)) {
+      if (tagListsEqual(project.tags, tags)) {
         return project;
+      }
+
+      const validTagIds = new Set(tags.map((tag) => tag.id));
+
+      let graph = project.graph;
+
+      for (const node of project.graph.nodes.values()) {
+        if (node.tagId !== null && !validTagIds.has(node.tagId)) {
+          graph = updateNode(graph, node.id, {
+            tagId: null,
+          });
+        }
       }
 
       return {
         ...project,
         tags,
+        graph,
       };
     });
 
@@ -371,6 +389,11 @@ export default function App() {
   // Effects synchronize React with external systems after a render commits.
   // Dependencies determine when subscriptions are refreshed; cleanup removes
   // old listeners before re-running the effect or unmounting the component.
+
+  useEffect(() => {
+    console.log("Project tags:", project?.tags);
+    console.log("isDirty:", isDirty);
+  }, [project, isDirty]);
 
   // Handle project undo/redo outside editable text fields.
   useEffect(() => {
@@ -499,6 +522,7 @@ export default function App() {
             <GraphPanel
               graph={project.graph}
               positions={project.positions}
+              tags={project.tags}
               selection={selection}
               viewSettings={viewSettings}
               onSelect={handleSelect}
@@ -524,6 +548,7 @@ export default function App() {
             ) : (
               <DocumentPanel
                 node={selectedNode}
+                tags={project.tags}
                 mode={documentMode}
                 onModeChange={setDocumentMode}
                 onUpdateNode={handleUpdateNode}

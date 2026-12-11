@@ -8,10 +8,13 @@ import "katex/dist/katex.min.css";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import ProjectImage from "./ProjectImage";
+import type { Tag } from "../../models/Tag";
 
 export type DocumentMode = "preview" | "edit";
 
-type DocumentChanges = Partial<Pick<Node, "title" | "summary" | "content">>;
+type DocumentChanges = Partial<
+  Pick<Node, "title" | "summary" | "content" | "tagId">
+>;
 
 interface DocumentPanelProps {
   node: Node | undefined;
@@ -21,6 +24,7 @@ interface DocumentPanelProps {
   mode: DocumentMode;
   onModeChange: (mode: DocumentMode) => void;
   projectDirectory: FileSystemDirectoryHandle | null;
+  tags: Tag[];
 }
 
 export default function DocumentPanel({
@@ -31,6 +35,7 @@ export default function DocumentPanel({
   mode,
   onModeChange,
   projectDirectory,
+  tags,
 }: DocumentPanelProps) {
   return (
     <section className={styles.panel}>
@@ -130,6 +135,30 @@ export default function DocumentPanel({
               onBlur={onEndUndoGroup}
             />
           </label>
+
+          <div className={styles.tagSelector}>
+            <label htmlFor="node-tag">Tag:</label>
+
+            <select
+              id="node-tag"
+              value={node.tagId ?? ""}
+              onChange={(event) => {
+                onEndUndoGroup();
+
+                onUpdateNode(node.id, {
+                  tagId: event.target.value || null,
+                });
+              }}
+            >
+              <option value="">No tag</option>
+
+              {tags.map((tag) => (
+                <option key={tag.id} value={tag.id}>
+                  {tag.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className={styles.markdownField}>
             <span className={styles.fieldLabel}>Markdown</span>

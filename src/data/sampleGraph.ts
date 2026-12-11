@@ -27,6 +27,7 @@ The error is small initially but increases during operation.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
     {
       id: "observation-2",
@@ -49,6 +50,7 @@ of the system.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
     {
       id: "hypothesis-a",
@@ -72,6 +74,7 @@ and compare the resulting position error.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
     {
       id: "hypothesis-b",
@@ -93,6 +96,7 @@ Compensating for the delay should improve performance.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
     {
       id: "experiment-1",
@@ -116,6 +120,7 @@ Sensor noise alone does not explain the observed error.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
     {
       id: "experiment-2",
@@ -141,6 +146,7 @@ The results support the control latency hypothesis.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
     {
       id: "conclusion-1",
@@ -165,6 +171,7 @@ contribute to the error.
       createdAt: timestamp,
       updatedAt: timestamp,
       archived: false,
+      tagId: null,
     },
   ];
 

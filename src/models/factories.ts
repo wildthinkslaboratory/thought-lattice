@@ -17,6 +17,7 @@ export function createNode(
     createdAt: timestamp,
     updatedAt: timestamp,
     archived: false,
+    tagId: null,
   };
 }
 

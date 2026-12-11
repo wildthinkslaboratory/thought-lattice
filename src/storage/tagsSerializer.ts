@@ -8,13 +8,13 @@ import {
 
 export function serializeTags(tags: Tag[]): string {
   return serializeJson({
-    ...tags,
+    tags,
     schemaVersion: SCHEMA_VERSION,
   });
 }
 
 export function deserializeTags(text: string): Tag[] {
-  const data = parseVersionedJson(text);
+  const data = parseVersionedJson(text).tags;
 
   if (!Array.isArray(data)) {
     throw new Error("Invalid tags array");
