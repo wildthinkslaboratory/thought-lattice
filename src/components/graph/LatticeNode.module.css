@@ -1,8 +1,17 @@
 .node {
-  background-color: var(--node-tag-color, var(--node-background));
-  color: var(--node-title-color);
+  --effective-node-background: var(
+    --node-tag-background,
+    var(--node-background)
+  );
 
-  border: var(--node-border-width) solid var(--node-border-color);
+  --effective-node-border: var(--node-tag-color, var(--node-border-color));
+
+  --effective-node-text: var(--node-tag-color, var(--node-title-color));
+
+  background-color: var(--effective-node-background);
+  color: var(--effective-node-text);
+
+  border: var(--node-border-width) solid var(--effective-node-border);
   border-radius: var(--node-border-radius);
 
   box-shadow: var(--node-shadow);
@@ -31,7 +40,7 @@
 }
 
 .node:hover {
-  border-color: var(--node-hover-color);
+  border: var(--node-hover-border-width) solid var(--effective-node-border);
   box-shadow: var(--node-hover-shadow);
 }
 
@@ -47,7 +56,7 @@
 .title {
   font-size: var(--node-title-size);
   font-weight: var(--node-title-weight);
-  color: var(--node-title-color);
+  color: var(--effective-node-text);
   overflow-wrap: anywhere;
 }
 
@@ -58,7 +67,7 @@
 
   font-size: var(--node-summary-size);
   line-height: 1.5;
-  color: var(--node-summary-color);
+  color: var(--node-tag-color, var(--node-summary-color));
 
   overflow-wrap: anywhere;
 }
@@ -67,5 +76,9 @@
   width: var(--handle-size);
   height: var(--handle-size);
   background-color: var(--handle-color);
-  border: 1px solid var(--node-tag-color, var(--node-background));
+  border: 1px solid var(--effective-node-background);
+}
+
+.tagged {
+  --node-tag-background: color-mix(in srgb, var(--node-tag-color) 25%, white);
 }

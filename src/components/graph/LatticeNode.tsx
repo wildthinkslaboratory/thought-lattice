@@ -15,6 +15,7 @@ export default function LatticeNode({
     styles[data.detailLevel],
     selected ? styles.selected : "",
     data.archived ? styles.archived : "",
+    data.tagColor ? styles.tagged : "",
   ]
     .filter(Boolean)
     .join(" ");
