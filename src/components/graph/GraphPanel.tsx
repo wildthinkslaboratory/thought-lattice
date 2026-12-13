@@ -213,7 +213,9 @@ export default function GraphPanel({
   }
 
   const handleNodesChange: OnNodesChange<GraphFlowNode> = (changes) => {
-    if (!changes.changeTypes.select) {
+    const selectionChanges = changes.getByType("select");
+
+    if (selectionChanges.length === 0) {
       return;
     }
 
@@ -221,17 +223,11 @@ export default function GraphPanel({
       selection?.type === "nodes" ? selection.ids : [],
     );
 
-    for (const [nodeId, nodeChanges] of changes.changeMap) {
-      for (const change of nodeChanges) {
-        if (change.type !== "select") {
-          continue;
-        }
-
-        if (change.selected) {
-          selectedIds.add(nodeId);
-        } else {
-          selectedIds.delete(nodeId);
-        }
+    for (const change of selectionChanges) {
+      if (change.selected) {
+        selectedIds.add(change.id);
+      } else {
+        selectedIds.delete(change.id);
       }
     }
 
@@ -241,24 +237,16 @@ export default function GraphPanel({
   };
 
   const handleEdgesChange: OnEdgesChange = (changes) => {
-    if (!changes.changeTypes.select) {
-      return;
-    }
+    const selectionChanges = changes.getByType("select");
 
-    for (const [edgeId, edgeChanges] of changes.changeMap) {
-      for (const change of edgeChanges) {
-        if (change.type !== "select") {
-          continue;
-        }
-
-        if (change.selected) {
-          onSelect({
-            type: "edge",
-            id: edgeId,
-          });
-        } else if (selection?.type === "edge" && selection.id === edgeId) {
-          onSelect(null);
-        }
+    for (const change of selectionChanges) {
+      if (change.selected) {
+        onSelect({
+          type: "edge",
+          id: change.id,
+        });
+      } else if (selection?.type === "edge" && selection.id === change.id) {
+        onSelect(null);
       }
     }
   };
