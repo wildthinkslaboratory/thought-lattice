@@ -23,11 +23,11 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] Node summaries on hover
 - [x] add a local assets folder to project for images
 - [x] node view should be saved as part of project
-- [ ] colored node scheme
+- [x] colored node scheme
 - [ ] refine edges entry and exit positions to accomodate cycles
 - [ ] select and drag a set of nodes
 - [ ] right click to add node
-- [ ] grayout or hid subgraphs
+- [ ] grayout or hide subgraphs
 - [ ] be able to reconnect edges to different nodes without losing content
 - [ ] create a process for managing detached nodes
 - [ ] make a tutorial or help document

@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { ReactFlow, Controls, MiniMap } from "@xyflow/react";
+import { ReactFlow, Controls, MiniMap, SelectionMode } from "@xyflow/react";
 import type { Connection } from "@xyflow/react";
+import type { OnNodesChange, OnEdgesChange } from "@xyflow/react";
 
 // import corkImage from "../../assets/cork-small.jpg";
 
@@ -45,7 +46,7 @@ interface GraphPanelProps {
   onCreateNode: (position: Position) => void;
   createNodeActionRef: RefObject<(() => void) | null>;
   onCreateEdge: (source: NodeId, target: NodeId) => void;
-  onMoveNode: (nodeId: NodeId, position: Position) => void;
+  onMoveNodes: (positions: ReadonlyMap<NodeId, Position>) => void;
   onDeleteSelection: () => void;
   onBeginUndoGroup: () => void;
   onEndUndoGroup: () => void;
@@ -61,7 +62,7 @@ export default function GraphPanel({
   onCreateNode,
   createNodeActionRef,
   onCreateEdge,
-  onMoveNode,
+  onMoveNodes,
   onDeleteSelection,
   onBeginUndoGroup,
   onEndUndoGroup,
@@ -84,14 +85,16 @@ export default function GraphPanel({
   const flowInstanceRef = useRef<ReactFlowInstance<GraphFlowNode> | null>(null);
   const placementCount = useRef(0);
 
-  const displayNodes = useMemo(
-    () =>
-      nodes.map((node) => ({
-        ...node,
-        selected: selection?.type === "node" && selection.id === node.id,
-      })),
-    [nodes, selection],
-  );
+  const displayNodes = useMemo(() => {
+    const selectedIds = new Set(
+      selection?.type === "nodes" ? selection.ids : [],
+    );
+
+    return nodes.map((node) => ({
+      ...node,
+      selected: selectedIds.has(node.id),
+    }));
+  }, [nodes, selection]);
 
   const displayEdges = useMemo(
     () =>
@@ -189,6 +192,77 @@ export default function GraphPanel({
     placementCount.current += 1;
   }
 
+  function handleDragStart(): void {
+    clearHoverPreview();
+    onBeginUndoGroup();
+  }
+
+  function handleDrag(nodes: GraphFlowNode[]): void {
+    resetNodePlacement();
+
+    const newPositions = new Map<NodeId, Position>(
+      nodes.map((node) => [node.id, node.position]),
+    );
+
+    onMoveNodes(newPositions);
+  }
+
+  function handleDragStop(nodes: GraphFlowNode[]): void {
+    handleDrag(nodes);
+    onEndUndoGroup();
+  }
+
+  const handleNodesChange: OnNodesChange<GraphFlowNode> = (changes) => {
+    if (!changes.changeTypes.select) {
+      return;
+    }
+
+    const selectedIds = new Set<NodeId>(
+      selection?.type === "nodes" ? selection.ids : [],
+    );
+
+    for (const [nodeId, nodeChanges] of changes.changeMap) {
+      for (const change of nodeChanges) {
+        if (change.type !== "select") {
+          continue;
+        }
+
+        if (change.selected) {
+          selectedIds.add(nodeId);
+        } else {
+          selectedIds.delete(nodeId);
+        }
+      }
+    }
+
+    onSelect(
+      selectedIds.size > 0 ? { type: "nodes", ids: [...selectedIds] } : null,
+    );
+  };
+
+  const handleEdgesChange: OnEdgesChange = (changes) => {
+    if (!changes.changeTypes.select) {
+      return;
+    }
+
+    for (const [edgeId, edgeChanges] of changes.changeMap) {
+      for (const change of edgeChanges) {
+        if (change.type !== "select") {
+          continue;
+        }
+
+        if (change.selected) {
+          onSelect({
+            type: "edge",
+            id: edgeId,
+          });
+        } else if (selection?.type === "edge" && selection.id === edgeId) {
+          onSelect(null);
+        }
+      }
+    }
+  };
+
   useEffect(() => {
     createNodeActionRef.current = handleAddNode;
 
@@ -242,34 +316,28 @@ export default function GraphPanel({
           nodes={displayNodes}
           edges={displayEdges}
           nodeTypes={nodeTypes}
-          onNodeClick={(_, node) => {
-            onSelect({ type: "node", id: node.id });
-          }}
-          onEdgeClick={(_, edge) => {
-            onSelect({ type: "edge", id: edge.id });
-          }}
-          onPaneClick={() => {
-            onSelect(null);
-          }}
+          onNodesChange={handleNodesChange}
+          onEdgesChange={handleEdgesChange}
           onConnect={handleConnect}
           isValidConnection={(connection) =>
             connection.source !== connection.target
           }
           nodesDraggable={true}
-          onNodeDragStart={() => onBeginUndoGroup()}
-          onNodeDrag={(_, node) => {
-            resetNodePlacement();
-            onMoveNode(node.id, node.position);
-          }}
-          onNodeDragStop={(_, node) => {
-            onMoveNode(node.id, node.position);
-            onEndUndoGroup();
-          }}
           nodesConnectable={true}
+          onNodeDragStart={handleDragStart}
+          onNodeDrag={(_, _node, nodes) => handleDrag(nodes)}
+          onNodeDragStop={(_, _node, nodes) => handleDragStop(nodes)}
+          onSelectionDragStart={handleDragStart}
+          onSelectionDrag={(_, nodes) => handleDrag(nodes)}
+          onSelectionDragStop={(_, nodes) => handleDragStop(nodes)}
+          multiSelectionKeyCode="Shift"
+          selectionKeyCode="Shift"
+          selectionMode={SelectionMode.Partial}
+          selectionOnDrag={false}
+          elementsSelectable={true}
+          panOnDrag={true}
           fitView
           deleteKeyCode={null}
-          multiSelectionKeyCode={null}
-          selectionKeyCode={null}
           onNodeMouseEnter={handleNodeMouseEnter}
           onNodeMouseLeave={clearHoverPreview}
           onInit={(instance) => {
@@ -277,7 +345,6 @@ export default function GraphPanel({
           }}
           onMoveStart={resetNodePlacement}
         >
-          {/* <Background /> */}
           <Controls />
           <MiniMap />
         </ReactFlow>

@@ -37,6 +37,7 @@ import {
 import type { Tag } from "./models/Tag";
 import ManageTagsDialog from "./components/dialogs/ManageTagsDialog";
 import { tagListsEqual } from "./storage/projectChanges";
+import { selectionsEqual } from "./models/Selection";
 
 import "./App.css";
 
@@ -97,8 +98,8 @@ export default function App() {
   // are not independent state and need no setters or synchronization effects.
 
   const selectedNode =
-    selection?.type === "node"
-      ? project?.graph.nodes.get(selection.id)
+    selection?.type === "nodes" && selection.ids.length === 1
+      ? project?.graph.nodes.get(selection.ids[0])
       : undefined;
 
   const selectedEdge =
@@ -191,8 +192,11 @@ export default function App() {
     redo();
   }
 
-  // Selection
   function handleSelect(nextSelection: Selection): void {
+    if (selectionsEqual(selection, nextSelection)) {
+      return;
+    }
+
     endGroup();
     setSelection(nextSelection);
     setDocumentMode("preview");
@@ -232,9 +236,10 @@ export default function App() {
     });
 
     setSelection({
-      type: "node",
-      id: node.id,
+      type: "nodes",
+      ids: [node.id],
     });
+
     setDocumentMode("edit");
   }
 
@@ -248,21 +253,29 @@ export default function App() {
     }));
   }
 
-  function handleMoveNode(nodeId: NodeId, position: Position) {
+  function handleMoveNodes(newPositions: ReadonlyMap<NodeId, Position>): void {
     updateProject((previous) => {
-      const oldPosition = previous.positions.get(nodeId);
+      const positions = new Map(previous.positions);
+      let changed = false;
 
-      if (
-        oldPosition &&
-        oldPosition.x === position.x &&
-        oldPosition.y === position.y
-      ) {
-        return previous;
+      for (const [nodeId, position] of newPositions) {
+        const oldPosition = previous.positions.get(nodeId);
+
+        if (
+          oldPosition &&
+          oldPosition.x === position.x &&
+          oldPosition.y === position.y
+        ) {
+          continue;
+        }
+
+        positions.set(nodeId, position);
+        changed = true;
       }
 
-      const positions = new Map(previous.positions);
-
-      positions.set(nodeId, position);
+      if (!changed) {
+        return previous;
+      }
 
       return {
         ...previous,
@@ -300,38 +313,50 @@ export default function App() {
     }));
   }
 
-  // Deletion
   function handleDeleteSelection() {
     if (!project || !selection || isBusy) {
       return;
     }
 
-    if (selection.type === "node") {
-      const node = project.graph.nodes.get(selection.id);
+    if (selection.type === "nodes") {
+      const nodes = selection.ids
+        .map((id) => project.graph.nodes.get(id))
+        .filter((node): node is Node => node !== undefined);
 
-      if (!node) {
+      if (nodes.length === 0) {
         return;
       }
 
-      if (
-        !window.confirm(`Delete "${node.title}" and all its connected edges?`)
-      ) {
+      const message =
+        nodes.length === 1
+          ? `Delete "${nodes[0].title}" and all its connected edges?`
+          : `Delete ${nodes.length} nodes and all their connected edges?`;
+
+      if (!window.confirm(message)) {
         return;
       }
+
+      endGroup();
 
       updateProject((previous) => {
         const positions = new Map(previous.positions);
+        let graph = previous.graph;
 
-        positions.delete(node.id);
+        for (const node of nodes) {
+          positions.delete(node.id);
+          graph = removeNode(graph, node.id);
+        }
 
         return {
           ...previous,
-          graph: removeNode(previous.graph, node.id),
+          graph,
           positions,
         };
       });
     } else {
       const edgeId = selection.id;
+
+      endGroup();
 
       updateProject((previous) => ({
         ...previous,
@@ -528,7 +553,7 @@ export default function App() {
               onSelect={handleSelect}
               onCreateNode={handleCreateNode}
               onCreateEdge={handleCreateEdge}
-              onMoveNode={handleMoveNode}
+              onMoveNodes={handleMoveNodes}
               onDeleteSelection={handleDeleteSelection}
               onBeginUndoGroup={beginGroup}
               onEndUndoGroup={endGroup}

@@ -124,3 +124,13 @@
   border-color: #b91c1c;
   background-color: #fef2f2;
 }
+
+.canvas :global(.react-flow__selection) {
+  background-color: rgba(80, 120, 180, 0.15);
+  border: 1px dashed rgba(80, 120, 180, 0.8);
+}
+
+.canvas :global(.react-flow__nodesselection-rect) {
+  background-color: rgba(80, 120, 180, 0.05);
+  border: 1px dashed rgba(80, 120, 180, 0.6);
+}
