@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import type {
   GraphViewSettings,
   NodeDetailLevel,
+  EdgeRouting,
 } from "../../models/GraphViewSettings";
 
 interface MainToolbarProps {
@@ -21,6 +22,7 @@ interface MainToolbarProps {
   onProjectProperties: () => void;
   viewSettings: GraphViewSettings;
   onNodeDetailLevelChange: (level: NodeDetailLevel) => void;
+  onEdgeRoutingChange: (level: EdgeRouting) => void;
   onManageTags: () => void;
 }
 
@@ -31,6 +33,14 @@ const nodeDetailOptions: {
   { value: "expanded", label: "Expanded" },
   { value: "compact", label: "Compact" },
   { value: "structural", label: "Structural" },
+];
+
+const edgeRoutingOptions: {
+  value: EdgeRouting;
+  label: string;
+}[] = [
+  { value: "vertical", label: "Vertical" },
+  { value: "floating", label: "Floating" },
 ];
 
 export default function MainToolbar({
@@ -48,6 +58,7 @@ export default function MainToolbar({
   onProjectProperties,
   viewSettings,
   onNodeDetailLevelChange,
+  onEdgeRoutingChange,
   onManageTags,
 }: MainToolbarProps) {
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
@@ -214,7 +225,7 @@ export default function MainToolbar({
 
           {viewMenuOpen && (
             <div className={styles.dropdown}>
-              <div className={styles.menuSectionHeading}>Node Detail Level</div>
+              <div className={styles.menuSectionHeading}>Node Detail</div>
 
               {nodeDetailOptions.map(({ value, label }) => (
                 <button
@@ -228,6 +239,26 @@ export default function MainToolbar({
 
                   <span className={styles.menuIndicator}>
                     {viewSettings.nodeDetailLevel === value ? "✓" : ""}
+                  </span>
+                </button>
+              ))}
+
+              <hr />
+
+              <div className={styles.menuSectionHeading}>edge routing</div>
+
+              {edgeRoutingOptions.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={viewSettings.edgeRouting === value}
+                  onClick={() => execute(() => onEdgeRoutingChange(value))}
+                >
+                  <span>{label}</span>
+
+                  <span className={styles.menuIndicator}>
+                    {viewSettings.edgeRouting === value ? "✓" : ""}
                   </span>
                 </button>
               ))}

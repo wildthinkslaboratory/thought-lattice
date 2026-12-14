@@ -17,7 +17,7 @@ export function serializeGraphViewSettings(
 
 export function deserializeGraphViewSettings(text: string): GraphViewSettings {
   const data = parseVersionedJson(text);
-  const { nodeDetailLevel } = data;
+  const { nodeDetailLevel, edgeRouting = "vertical" } = data;
 
   if (
     nodeDetailLevel !== "expanded" &&
@@ -27,7 +27,12 @@ export function deserializeGraphViewSettings(text: string): GraphViewSettings {
     throw new Error("Invalid node detail level type");
   }
 
+  if (edgeRouting !== "vertical" && edgeRouting !== "floating") {
+    throw new Error("Invalid edge routing type");
+  }
+
   return {
     nodeDetailLevel,
+    edgeRouting,
   };
 }

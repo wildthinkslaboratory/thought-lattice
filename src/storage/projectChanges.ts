@@ -123,7 +123,9 @@ export function compareProjects(
 
   const graphViewSettingsChanged =
     previous.graphViewSettings.nodeDetailLevel !==
-    current.graphViewSettings.nodeDetailLevel;
+      current.graphViewSettings.nodeDetailLevel ||
+    previous.graphViewSettings.edgeRouting !==
+      current.graphViewSettings.edgeRouting;
 
   const tagsChanged = !tagListsEqual(previous.tags, current.tags);
 

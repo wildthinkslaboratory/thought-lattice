@@ -64,6 +64,7 @@ export function toFlowGraph(
     id: edge.id,
     source: edge.source,
     target: edge.target,
+    type: viewSettings.edgeRouting === "floating" ? "floating" : "default",
     label: edge.label,
     markerEnd: {
       type: MarkerType.ArrowClosed,

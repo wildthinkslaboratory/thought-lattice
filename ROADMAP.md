@@ -25,8 +25,8 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] node view should be saved as part of project
 - [x] colored node scheme
 - [x] select and drag a set of nodes
+- [x] refine edges entry and exit positions to accomodate cycles
 - [ ] be able to reconnect edges to different nodes without losing content
-- [ ] refine edges entry and exit positions to accomodate cycles
 - [ ] right click to add node
 - [ ] grayout or hide subgraphs
 - [ ] create a process for managing detached nodes

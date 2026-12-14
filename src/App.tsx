@@ -20,7 +20,7 @@ import type { Edge, EdgeId } from "./models/Edge";
 import type { Position } from "./models/Position";
 import type { Selection } from "./models/Selection";
 import type { ProjectMetadata } from "./models/Project";
-import type { NodeDetailLevel } from "./models/GraphViewSettings";
+import type { NodeDetailLevel, EdgeRouting } from "./models/GraphViewSettings";
 import { defaultGraphViewSettings } from "./models/GraphViewSettings";
 
 // Model factories and graph operations
@@ -209,6 +209,17 @@ export default function App() {
       graphViewSettings: {
         ...previous.graphViewSettings,
         nodeDetailLevel: level,
+      },
+    }));
+  }
+
+  // Graph view settings
+  function handleEdgeRoutingChange(level: EdgeRouting): void {
+    updateProject((previous) => ({
+      ...previous,
+      graphViewSettings: {
+        ...previous.graphViewSettings,
+        edgeRouting: level,
       },
     }));
   }
@@ -415,11 +426,6 @@ export default function App() {
   // Dependencies determine when subscriptions are refreshed; cleanup removes
   // old listeners before re-running the effect or unmounting the component.
 
-  useEffect(() => {
-    console.log("Project tags:", project?.tags);
-    console.log("isDirty:", isDirty);
-  }, [project, isDirty]);
-
   // Handle project undo/redo outside editable text fields.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent): void {
@@ -536,6 +542,7 @@ export default function App() {
         onProjectProperties={handleOpenProjectProperties}
         viewSettings={viewSettings}
         onNodeDetailLevelChange={handleNodeDetailLevelChange}
+        onEdgeRoutingChange={handleEdgeRoutingChange}
         onManageTags={handleOpenManageTagsDialog}
       />
 

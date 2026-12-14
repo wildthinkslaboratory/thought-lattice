@@ -22,9 +22,14 @@ import NodeHoverPreview from "./NodeHoverPreview";
 import type { RefObject } from "react";
 import type { ReactFlowInstance } from "@xyflow/react";
 import type { Tag } from "../../models/Tag";
+import FloatingEdge from "./FloatingEdge";
 
 const nodeTypes = {
   lattice: LatticeNode,
+};
+
+const edgeTypes = {
+  floating: FloatingEdge,
 };
 
 interface HoverPreviewState {
@@ -304,6 +309,7 @@ export default function GraphPanel({
           nodes={displayNodes}
           edges={displayEdges}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           onNodesChange={handleNodesChange}
           onEdgesChange={handleEdgesChange}
           onConnect={handleConnect}
