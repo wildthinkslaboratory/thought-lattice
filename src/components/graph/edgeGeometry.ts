@@ -65,3 +65,10 @@ export function circleIntersection(circle: Circle, toward: Point): Point {
     y: center.y + scale * dy,
   };
 }
+
+export function midpoint(p1: Point, p2: Point): Point {
+  return {
+    x: (p1.x + p2.x) / 2,
+    y: (p1.y + p2.y) / 2,
+  };
+}

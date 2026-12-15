@@ -106,6 +106,7 @@ export default function FloatingEdge({
       markerEnd={markerEnd}
       style={style}
       interactionWidth={interactionWidth}
+      label={label}
       labelX={labelX}
       labelY={labelY}
     />

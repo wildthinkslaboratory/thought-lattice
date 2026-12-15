@@ -236,3 +236,9 @@
   color: var(--text-primary);
   font: inherit;
 }
+
+.markdown :global(.katex) {
+  overflow-wrap: normal;
+  word-break: normal;
+  line-height: normal;
+}
