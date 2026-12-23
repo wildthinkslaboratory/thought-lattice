@@ -27,17 +27,19 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] select and drag a set of nodes
 - [x] refine edges entry and exit positions to accomodate cycles
 - [x] add labels for floating edges
-- [ ] create a process for managing detached nodes
-- [ ] be able to reconnect edges to different nodes without losing content
 - [ ] right click to add node
-- [ ] grayout or hide subgraphs
+- [ ] be able to reconnect edges to different nodes without losing content
 - [ ] make a tutorial or help document
+- [ ] copy and paste nodes
+- [ ] add thought-lattice to my personal page
+- [ ] simple graph export to markdown?
+- [ ] create a process for managing detached nodes
+- [ ] grayout or hide subgraphs
 - [ ] improve graph appearance (themes?)
 - [ ] a way of dating content (by node?, by parts of content?)
-- [ ] add thought-lattice to my personal page
 - [ ] Autosaving?
 - [ ] add drag and drop an image into markdown
-- [ ] copy and paste nodes
+
 - [ ] add a graph annotation
 - [ ] select a set of nodes and edges and create a new project from them
 

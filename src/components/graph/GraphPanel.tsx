@@ -42,6 +42,11 @@ const HOVER_DELAY = 400;
 const PREVIEW_OFFSET = 12;
 const NODE_CASCADE_OFFSET = 30;
 
+interface PaneContextMenu {
+  screenPosition: Position;
+  graphPosition: Position;
+}
+
 interface GraphPanelProps {
   graph: Graph;
   positions: ReadonlyMap<NodeId, Position>;
@@ -73,6 +78,7 @@ export default function GraphPanel({
   onEndUndoGroup,
   tags,
 }: GraphPanelProps) {
+  const [contextMenu, setContextMenu] = useState<PaneContextMenu | null>(null);
   const tagsById = useMemo(
     () => new Map(tags.map((tag) => [tag.id, tag])),
     [tags],
@@ -163,6 +169,32 @@ export default function GraphPanel({
         y,
       });
     }, HOVER_DELAY);
+  }
+
+  function handlePaneContextMenu(event: MouseEvent | ReactMouseEvent): void {
+    event.preventDefault();
+
+    const flow = flowInstanceRef.current;
+    if (!flow) return;
+
+    const screenPosition = {
+      x: event.clientX,
+      y: event.clientY,
+    };
+
+    const graphPosition = flow.screenToFlowPosition(screenPosition);
+
+    setContextMenu({
+      screenPosition,
+      graphPosition,
+    });
+  }
+
+  function handleContextMenuAddNode() {
+    if (!contextMenu) return;
+
+    onCreateNode(contextMenu.graphPosition);
+    setContextMenu(null);
   }
 
   function getNewNodePosition(): Position | null {
@@ -276,6 +308,41 @@ export default function GraphPanel({
     };
   }, []);
 
+  useEffect(() => {
+    if (!contextMenu) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(`.${styles.contextMenu}`)
+      ) {
+        return;
+      }
+
+      setContextMenu(null);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setContextMenu(null);
+      }
+    }
+
+    function closeMenu() {
+      setContextMenu(null);
+    }
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", closeMenu);
+
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", closeMenu);
+    };
+  }, [contextMenu]);
+
   const hoveredNode = hoverPreview
     ? graph.nodes.get(hoverPreview.nodeId)
     : undefined;
@@ -338,10 +405,23 @@ export default function GraphPanel({
             flowInstanceRef.current = instance;
           }}
           onMoveStart={resetNodePlacement}
+          onPaneContextMenu={handlePaneContextMenu}
+          onPaneClick={() => setContextMenu(null)}
         >
           <Controls />
           <MiniMap />
         </ReactFlow>
+        {contextMenu && (
+          <div
+            className={styles.contextMenu}
+            style={{
+              left: contextMenu.screenPosition.x,
+              top: contextMenu.screenPosition.y,
+            }}
+          >
+            <button onClick={handleContextMenuAddNode}>Add Node</button>
+          </div>
+        )}
         {hoverPreview && hoveredNode && (
           <NodeHoverPreview
             title={hoveredNode.title}

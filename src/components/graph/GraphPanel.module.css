@@ -134,3 +134,36 @@
   background-color: rgba(80, 120, 180, 0.05);
   border: 1px dashed rgba(80, 120, 180, 0.6);
 }
+
+.contextMenu {
+  position: fixed;
+  z-index: 1000;
+
+  min-width: 140px;
+  padding: 4px;
+
+  background: var(--background-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.contextMenu button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contextMenu button:hover {
+  background: var(--background-hover);
+}
