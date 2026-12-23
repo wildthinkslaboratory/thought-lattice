@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { ReactFlow, Controls, MiniMap, SelectionMode } from "@xyflow/react";
 import type { Connection } from "@xyflow/react";
+import type { OnReconnect } from "@xyflow/react";
 import type { OnNodesChange, OnEdgesChange } from "@xyflow/react";
 
 // import corkImage from "../../assets/cork-small.jpg";
@@ -60,6 +61,7 @@ interface GraphPanelProps {
   onDeleteSelection: () => void;
   onBeginUndoGroup: () => void;
   onEndUndoGroup: () => void;
+  onReconnectEdge: (edgeId: string, source: NodeId, target: NodeId) => void;
   tags: Tag[];
 }
 
@@ -76,6 +78,7 @@ export default function GraphPanel({
   onDeleteSelection,
   onBeginUndoGroup,
   onEndUndoGroup,
+  onReconnectEdge,
   tags,
 }: GraphPanelProps) {
   const [contextMenu, setContextMenu] = useState<PaneContextMenu | null>(null);
@@ -123,6 +126,10 @@ export default function GraphPanel({
       onCreateEdge(source, target);
     }
   }
+
+  const handleReconnect: OnReconnect = (oldEdge, newConnection) => {
+    onReconnectEdge(oldEdge.id, newConnection.source, newConnection.target);
+  };
 
   function clearHoverPreview(): void {
     if (hoverTimer.current !== null) {
@@ -407,6 +414,8 @@ export default function GraphPanel({
           onMoveStart={resetNodePlacement}
           onPaneContextMenu={handlePaneContextMenu}
           onPaneClick={() => setContextMenu(null)}
+          edgesReconnectable={true}
+          onReconnect={handleReconnect}
         >
           <Controls />
           <MiniMap />

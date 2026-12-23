@@ -188,3 +188,38 @@ export function getNeighbors(graph: Graph, nodeId: NodeId): NodeId[] {
     ]),
   );
 }
+
+export function reconnectEdge(
+  graph: Graph,
+  edgeId: EdgeId,
+  source: NodeId,
+  target: NodeId,
+): Graph {
+  const edge = graph.edges.get(edgeId);
+
+  if (
+    !edge ||
+    source === target ||
+    !graph.nodes.has(source) ||
+    !graph.nodes.has(target)
+  ) {
+    return graph;
+  }
+
+  if (edge.source === source && edge.target === target) {
+    return graph;
+  }
+
+  const edges = new Map(graph.edges);
+
+  edges.set(edgeId, {
+    ...edge,
+    source,
+    target,
+  });
+
+  return {
+    ...graph,
+    edges,
+  };
+}

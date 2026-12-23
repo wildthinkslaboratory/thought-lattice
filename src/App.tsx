@@ -32,6 +32,7 @@ import {
   updateEdge,
   removeNode,
   removeEdge,
+  reconnectEdge,
 } from "./graph/operations";
 
 import type { Tag } from "./models/Tag";
@@ -324,6 +325,31 @@ export default function App() {
     }));
   }
 
+  function handleReconnectEdge(
+    edgeId: EdgeId,
+    source: NodeId,
+    target: NodeId,
+  ): void {
+    if (!project || isBusy) {
+      return;
+    }
+
+    endGroup();
+
+    updateProject((previous) => {
+      const graph = reconnectEdge(previous.graph, edgeId, source, target);
+
+      if (graph === previous.graph) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        graph,
+      };
+    });
+  }
+
   function handleDeleteSelection() {
     if (!project || !selection || isBusy) {
       return;
@@ -560,6 +586,7 @@ export default function App() {
               onSelect={handleSelect}
               onCreateNode={handleCreateNode}
               onCreateEdge={handleCreateEdge}
+              onReconnectEdge={handleReconnectEdge}
               onMoveNodes={handleMoveNodes}
               onDeleteSelection={handleDeleteSelection}
               onBeginUndoGroup={beginGroup}
