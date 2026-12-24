@@ -9,6 +9,7 @@ import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import ProjectImage from "./ProjectImage";
 import type { Tag } from "../../models/Tag";
+import { useEffect } from "react";
 
 export type DocumentMode = "preview" | "edit";
 
@@ -37,6 +38,59 @@ export default function DocumentPanel({
   projectDirectory,
   tags,
 }: DocumentPanelProps) {
+  // Keyboard shortcuts for switching document modes.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      // Mode switching requires a selected node.
+      if (!node) {
+        return;
+      }
+
+      const modifier = event.metaKey || event.ctrlKey;
+
+      if (!modifier || !event.shiftKey || event.altKey) {
+        return;
+      }
+
+      switch (event.key.toLowerCase()) {
+        case "e":
+          event.preventDefault();
+          event.stopPropagation();
+          onModeChange("edit");
+          break;
+
+        case "p":
+          event.preventDefault();
+          event.stopPropagation();
+          onEndUndoGroup();
+          onModeChange("preview");
+          break;
+
+        case "m":
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (event.repeat) {
+            break;
+          }
+
+          if (mode === "edit") {
+            onEndUndoGroup();
+            onModeChange("preview");
+          } else {
+            onModeChange("edit");
+          }
+          break;
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown, true);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+    };
+  }, [node, onModeChange, onEndUndoGroup]);
+
   return (
     <section className={styles.panel}>
       <header className={styles.header}>
@@ -46,6 +100,7 @@ export default function DocumentPanel({
           <div className={styles.modeControls}>
             <button
               type="button"
+              title="Preview (⌘⇧P)"
               aria-pressed={mode === "preview"}
               className={mode === "preview" ? styles.activeMode : undefined}
               onClick={() => {
@@ -58,6 +113,7 @@ export default function DocumentPanel({
 
             <button
               type="button"
+              title="Edit (⌘⇧E)"
               aria-pressed={mode === "edit"}
               className={mode === "edit" ? styles.activeMode : undefined}
               onClick={() => onModeChange("edit")}

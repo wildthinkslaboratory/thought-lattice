@@ -29,6 +29,7 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [x] add labels for floating edges
 - [x] right click to add node
 - [x] be able to reconnect edges to different nodes without losing content
+- [ ] control keys for edit and preview modes of editor
 - [ ] copy and paste nodes
 - [ ] add a graph annotation
 - [ ] add thought-lattice to my personal page
@@ -41,13 +42,13 @@ Finish the basic editing experience before introducing more sophisticated graph 
 - [ ] Autosaving?
 - [ ] add drag and drop an image into markdown
 - [ ] select a set of nodes and edges and create a new project from them
+- [ ] Visible, muted and hidden states stored in GraphViewSettings.
 
 ## Node classification
 
-- [ ] Project-level tag definitions with user-defined names and colors.
-- [ ] A collapsible tag panel that also serves as a legend.
-- [ ] One optional tag per node.
-- [ ] Visible, muted and hidden states stored in GraphViewSettings.
+- [x] Project-level tag definitions with user-defined names and colors.
+- [x] A collapsible tag panel that also serves as a legend.
+- [x] One optional tag per node.
 - [ ] Bulk tag assignment for selected nodes.
 - [ ] Automatic filtering of incident edges.
 
